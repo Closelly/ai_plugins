@@ -2,6 +2,12 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.13.0
+
+- Sincroniza skill `mcp-business` con backend: 57 tools (login_url por defecto, usuarios test del curso, documentos complementarios, bitácora `authoring_log`, reorder estricto).
+- Actualiza `create-courses` / authoring-flow con testers, complementarios, bitácora, cerrar/editar/mover.
+- Inventario alineado a MCP Business actual (scopes `courses.update` / activities.write / AUTHORING_READ).
+
 ## 1.12.0 - 2026-11-11
 
 ### Added

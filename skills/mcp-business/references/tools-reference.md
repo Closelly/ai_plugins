@@ -654,7 +654,7 @@ Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la 
 - **list Input:** `course_id`
 - **set Input:** `course_id`, `front_user_ids` (array; reemplazo completo; `[]` limpia)
 - **Reglas:** solo FrontUsers del tenant con `is_test`. Filtrar candidatos con `search_students` + filtro `is_test` y `active`.
-- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email`/`login_url` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII.
+- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email`/`login_url` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII. `skipped_ids` = ya inscritos (vía grupos); asignar puede reiniciar progreso.
 
 ### set_course_complement_materials
 - **Scope:** `mcp.clients.courses.update`

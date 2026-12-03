@@ -16,7 +16,7 @@
 | Usuarios de la empresa CCU | `search_students` | `{ "custom_field": "Empresa", "custom_field_value": "CCU" }` | |
 | Mis grupos | `list_groups` | `{}` | categorías no de sistema + conteo |
 | Perfil completo de María (id 42) | `get_student` | `{ "student_id": 42 }` | grupos + sesiones; PII con scope |
-| Perfil + login_url | `get_student` | `{ "student_id": 42 }` | default incluye `login_url` |
+| Perfil + login_url | `get_student` | `{ "student_id": 42 }` | `login_url` con scope `mcp.clients.pii.read` |
 | Vista 360 de María | `get_student` | `{ "student_id": 42, "include": ["360"] }` | challenges, rooms, sence, devices, login_url |
 | ¿Cómo va María (id 42)? | `get_student_progress` | `{ "student_id": 42 }` | |
 | Qué hizo María en la app | `get_student_activity` | `{ "student_id": 42, "event_types": ["session", "conversation"] }` | timeline, metadatos sin texto |

@@ -250,8 +250,8 @@ Inventario actual: **57 tools** (35 lectura + 22 autoría).
 | `get_business` | Tenant de la sesión | `id`, `name`, `cif`, `sub_domain`, `active` |
 | `list_courses` | Descubrir cursos e ids | `courses[]` con `id`, `students_count`, `average_progress` |
 | `list_groups` | Descubrir grupos (categorías no de sistema) | `groups[]` con `id`, `name`, `students_count` |
-| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; cada ítem trae `login_url`; `include_summary`; sin PII por defecto |
-| `get_student` | Perfil consolidado / vista 360 | Default incluye `login_url`; opcional `include: ["360"]` (challenges, rooms, sence, devices); PII/interactions según scope |
+| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `login_url` solo con PII; `include_summary`; sin PII por defecto |
+| `get_student` | Perfil consolidado / vista 360 | Default pide `login_url` pero solo se emite con `mcp.clients.pii.read`; opcional `include: ["360"]`; PII/interactions según scope |
 | `get_student_progress` | Avance de una persona | `courses[]` con % y fechas |
 | `get_student_activity` | Timeline transversal de una persona | `events[]` (sesiones, vistas, actividades, conversaciones), metadatos sin texto |
 | `get_progress` | Métricas globales o por curso | `unit`, `total_enrollments`, `metrics` |

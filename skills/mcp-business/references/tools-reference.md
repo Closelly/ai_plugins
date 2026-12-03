@@ -84,7 +84,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 
 - **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para contacto y `custom_fields`; + `mcp.clients.interactions.read` para texto de `rooms`)
 - **Input (required):** `student_id`; opcional `include`
-- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`, `login_url`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary, login_url).
+- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`, `login_url`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary, login_url). `login_url` solo se emite con `mcp.clients.pii.read`.
 - **Success (núcleo):**
 
 ```json
@@ -669,6 +669,7 @@ Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la 
 - **append Input:** `course_id`, `summary` (requerido), `details` (opcional)
 - **Entrada:** `{id, at, by_user_id, summary, details?}` append-only en `courses.authoring_log`
 - **Uso:** leer al inicio de un chat sobre el curso; append tras decisiones relevantes
+- **Límites:** summary ≤ 500 chars, details ≤ 4000; append con lock. `course_payload` solo expone `authoring_log_count`.
 
 ### validate_course_for_publication
 - **Success:** `ok`, `blockers`, `warnings` sin mutar estado

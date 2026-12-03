@@ -92,7 +92,7 @@
 | Editar preguntas quiz LENA | `update_course_activity` | `{ "course_id", "activity_id", "patch": { "assistant_quiz_questions": [...] } }` | lista completa; conservar `id` |
 | Reemplazar video/documento | `prepare_course_media_upload` → PUT → `update_course_activity` | `{ "purpose":"video", "filename":"clip.mp4", "course_id", "activity_id" }` luego `patch.content.url=file_url` | `next_tool=update_course_activity` |
 
-| Asignar usuarios test al curso | `search_students` → `set_course_test_users` | `{ "is_test": true, "active": true }` luego `{ "course_id", "front_user_ids": [..] }` | solo is_test; `[]` limpia |
+| Asignar usuarios test al curso | `search_students` → `set_course_test_users` | filtros is_test/active; luego `{ "course_id", "front_user_ids": [..] }` | solo is_test; lista vacia limpia |
 | Documentos complementarios | `prepare_course_media_upload` → PUT → `set_course_complement_materials` | `purpose: complement_material` | lista completa |
 | Bitácora de autoría | `get_course_authoring_log` / `append_course_authoring_log` | `{ "course_id", "summary": "..." }` | leer al retomar chat |
 | Mover/reordenar actividad | `add_activity_to_course` / `reorder_course_content` | `{ course_id, activities: [{id, section_id, level}] }` | IDs inexistentes → not_found |

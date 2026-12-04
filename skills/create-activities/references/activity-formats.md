@@ -14,7 +14,6 @@ Referencia comprobada el **11 de noviembre de 2026** contra el schema de autorí
 | Presentación / Genially | `ContentPresentation` | URL de presentación que el reproductor pueda abrir. El wizard actual mapea Genially a este tipo y el modelo acepta orientación. Un PPTX local no es automáticamente una URL embebible. |
 | Interactivo alojado en Closelly | `ContentIframe`, `sub_type=closelly_interactive` | ZIP del [skill de interactivos](../../closelly-interactive/SKILL.md): una orientación fija por paquete, horizontal 1600×900 o vertical 900×1600. |
 | Iframe externo | `ContentIframe`, `sub_type=external` | URL embebible del proveedor; no usar el contrato ZIP como si fuera un iframe externo. |
-| Artículo | `ContentArticle` | Texto o HTML y bloques de artículo según el editor/schema; no es el mismo tipo que tarjetas PNG/SVG. |
 | Evaluación | `ContentTest` | Preguntas, alternativas, respuesta correcta y feedback cuando corresponda; children y tipos de pregunta solo según schema. |
 | Encuesta / brecha | `ContentSurvey` | Preguntas y escalas; diferenciar encuesta y brecha mediante los valores de `assessment_type` que devuelva el schema. |
 | Quiz conversacional LENA | `ContentAssistantQuiz` | Instrucciones, temas, criterios y configuración AI admitida; no necesita un archivo multimedia ficticio. |
@@ -24,10 +23,8 @@ Referencia comprobada el **11 de noviembre de 2026** contra el schema de autorí
 | Compliance | `ContentCompliance` | Contenido y condición de cumplimiento que permita el schema; no hay un formato multimedia universal. |
 | Juego | `ContentGame` | Recurso o configuración de juego según la herramienta disponible; no asumir que acepta el ZIP de Interactivo Closelly. |
 | Declaración SENCE | `ContentDj` | Configuración propia de la plataforma para cursos SENCE; respetar las restricciones que exponga el flujo de autoría. |
-| Respuesta o evidencia de texto | `ContentTextEvidence` | Consigna y criterios para la respuesta del alumno; no inventar un tipo `ContentText`. |
-| Evidencia de imagen | `ContentImageEvidence` | Consigna y criterios; el alumno entrega el archivo con las extensiones admitidas por su formulario. |
-| Evidencia de audio | `ContentAudioEvidence` | Consigna, duración sugerida y criterios; comprobar formatos del formulario, sin heredar automáticamente la restricción MP3 de `ContentAudio`. |
-| Evidencia de video | `ContentVideoEvidence` | Consigna, duración sugerida, orientación y criterios; comprobar formatos del flujo de evidencia. |
+| Evidencia en fotografía | `ContentImageEvidence` | Consigna + `approval_requirements`; el alumno sube la foto. No usar prepare/media URL. Requiere corrección. |
+| Evidencia en video | `ContentVideoEvidence` | Consigna + `approval_requirements`; el alumno sube el video. No usar prepare/media URL. Requiere corrección. |
 
 `Flashcard`, `PDF`, `Genially` y `Tarjetas` son etiquetas de interfaz o de diseño, no necesariamente valores de `content_type`. El mapeo del wizard actual distingue tarjetas (`ContentCanvas`), presentación Genially (`ContentPresentation`) e interactivo (`ContentIframe`).
 
@@ -53,3 +50,9 @@ El backend de autoría documenta `file_uploads.mode=reference`: se usan referenc
 - [Tarjetas: selección PNG/SVG y subida directa](https://github.com/Closelly/backoffice_frontend/blob/6be31af78b08114e22a2de26d28b7df1acb8d6f2/src/app/pages/courses/pages/courses-cards/courses-cards.component.ts), [referencia 600×400 y modal de recorte](https://github.com/Closelly/backoffice_frontend/blob/6be31af78b08114e22a2de26d28b7df1acb8d6f2/src/app/pages/courses/pages/courses-cards/courses-cards.component.html).
 - [Mapeo de tipos del wizard](https://github.com/Closelly/backoffice_frontend/blob/6be31af78b08114e22a2de26d28b7df1acb8d6f2/src/app/pages/courses/pages/course-wizard/constants/course-activity-backend.constants.ts).
 - [Modelos del backend](https://github.com/Closelly/backend/tree/4fe159f491ed76a82e137c24fbffaf2f2d021b00/app/models): `content_audio.rb`, `content_video.rb`, `content_canvas.rb`, `content_image.rb`, `content_document.rb`, `content_presentation.rb` y `content_article.rb`.
+
+## Tipos no creatables por MCP
+
+- `ContentArticle` (Artículo): no está en el producto actual; el schema lo marca como no creable.
+- `ContentTextEvidence` / `ContentAudioEvidence`: no habilitadas en MCP por ahora.
+- `ContentImage` (carrusel): deprecado; usar `ContentCanvas`.

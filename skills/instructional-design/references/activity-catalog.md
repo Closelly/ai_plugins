@@ -7,7 +7,7 @@ Fuente de verdad de tipos disponibles: `get_course_authoring_schema` / `tools/li
 - **Propósito:** reforzar conceptos, presentar ideas simples, dar la bienvenida o instrucciones.
 - **Formato de diseño:** consulta [formatos de tarjetas](../../create-activities/references/activity-formats.md). El editor acepta PNG/SVG y muestra 600×400 como referencia; no es un límite de píxeles validado. Usa texto breve y comprueba el preview móvil. La antigua medida de 20×10 cm no es un requisito del editor.
 - **Recomendación pedagógica:** hasta 10 tarjetas por set; no es un límite confirmado del backend.
-- **`content_type`:** `ContentCanvas` corresponde a tarjetas de contenido en el backoffice actual; no existe un tipo `Flashcard`. El schema MCP debe exponer los campos necesarios para persistir la secuencia. `ContentArticle` y `ContentImage` son otros formatos y se eligen expresamente, no como equivalentes automáticos.
+- **`content_type`:** `ContentCanvas` corresponde a tarjetas de contenido en el backoffice actual; no existe un tipo `Flashcard`. El schema MCP debe exponer los campos necesarios para persistir la secuencia. `ContentArticle` y `ContentImage` no están disponibles para creación por MCP.
 - **Entregable pedagógico:** descripción de cada card (texto + imagen/icono sugerido).
 - **Payload MCP:** campos del schema vivo y referencias alojadas que permita. Si faltan upload o children, entrega los archivos finales mediante `create-activities` y señala la carga pendiente; no declares que la secuencia quedó guardada.
 
@@ -61,7 +61,7 @@ LENA es el agente conversacional de voz de Closelly: diálogo, feedback inmediat
 | Audio | `ContentAudio` |
 | Documento / presentación | `ContentDocument` / `ContentPresentation` |
 | Encuesta / brecha | `ContentSurvey` |
-| Tarea / evidencias | `ContentHomework`, `ContentTextEvidence`, `ContentImageEvidence`, `ContentAudioEvidence`, `ContentVideoEvidence` |
+| Tarea / evidencias | `ContentHomework`, `ContentImageEvidence` (foto), `ContentVideoEvidence` (video). No usar texto/audio evidencia ni Artículo por MCP. |
 | Juego | `ContentGame` |
 | Blended / compliance | `ContentBlended` / `ContentCompliance` |
 | DJ SENCE | `ContentDj` (solo cursos SENCE; restricciones de edición) |

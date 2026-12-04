@@ -2,6 +2,11 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.14.0
+
+- Catálogo de autoría MCP: sin `ContentArticle` ni evidencias texto/audio; sí `ContentImageEvidence` / `ContentVideoEvidence`.
+- Skills `create-activities` e `instructional-design` alineados con el schema.
+
 ## 1.13.0
 
 - Sincroniza skill `mcp-business` con backend: 57 tools (login_url por defecto, usuarios test del curso, documentos complementarios, bitácora `authoring_log`, reorder estricto).

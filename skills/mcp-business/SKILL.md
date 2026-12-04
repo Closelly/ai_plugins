@@ -138,6 +138,16 @@ Las omitidas se eliminan; omitir el campo entero conserva todas. La lista no pue
 Si la conexión no expone `canvas_cards`, necesita la actualización del MCP; un borrador vacío
 fallará con `cards empty`. Ver `docs/mcp_course_authoring.md` para un ejemplo de cuatro imágenes.
 
+
+### Evidencias en fotografía y video
+
+Usar `ContentImageEvidence` (Evidencia en fotografía) y `ContentVideoEvidence` (Evidencia en video).
+El alumno sube la evidencia; no usar `prepare_course_media_upload` ni `content.url`/`url_images`.
+Opcional: `content.approval_requirements` con los criterios de corrección. Requieren corrección humana.
+`ContentTextEvidence` (Pregunta abierta) y `ContentAudioEvidence` no están habilitadas en MCP.
+`ContentArticle` (Artículo) no existe en el producto actual: el schema lo lista en
+`deprecated_activity_types` / `non_creatable_activity_types` y `create_course_activity` lo rechaza.
+
 ### Quiz conversacional LENA (`ContentAssistantQuiz`)
 
 Las preguntas van en `assistant_quiz_questions` **al mismo nivel que `content`** (no dentro de
@@ -288,8 +298,8 @@ Inventario actual: **57 tools** (35 lectura + 22 autoría).
 | `search_communications` | Metadata de comunicaciones (sin contenido) | `communications[]` con estados de envío |
 | `get_engagement_summary` | KPIs de sesiones | activos, sesiones, DAU/WAU/MAU, stickiness, duración |
 
-Detalle: [tools-reference.md](references/tools-reference.md).  
-Ejemplos: [examples.md](references/examples.md).
+Detalle: [tools-reference.md](tools-reference.md).  
+Ejemplos: [examples.md](examples.md).
 
 ## vs MCP Internal (ops)
 

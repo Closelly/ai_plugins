@@ -24,7 +24,7 @@ Copia y completa una por curso. Usa **sección** (no “módulo”).
 
 | # | Nombre | content_type | Duración (min) | Entregable pedagógico |
 |---|--------|--------------|----------------|------------------------|
-| 1 | … | ContentArticle | 2 | Flashcards: … |
+| 1 | … | ContentCanvas | 2 | Flashcards: … |
 | 2 | … | ContentVideo | 3 | Storyboard: … |
 | 3 | … | ContentTest | 2 | Preguntas: … |
 

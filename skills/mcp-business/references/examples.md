@@ -16,6 +16,7 @@
 | Usuarios de la empresa CCU | `search_students` | `{ "custom_field": "Empresa", "custom_field_value": "CCU" }` | |
 | Mis grupos | `list_groups` | `{}` | categorías no de sistema + conteo |
 | Perfil completo de María (id 42) | `get_student` | `{ "student_id": 42 }` | grupos + sesiones; PII con scope |
+| Perfil + login_url | `get_student` | `{ "student_id": 42 }` | `login_url` con scope `mcp.clients.pii.read` |
 | Vista 360 de María | `get_student` | `{ "student_id": 42, "include": ["360"] }` | challenges, rooms, sence, devices, login_url |
 | ¿Cómo va María (id 42)? | `get_student_progress` | `{ "student_id": 42 }` | |
 | Qué hizo María en la app | `get_student_activity` | `{ "student_id": 42, "event_types": ["session", "conversation"] }` | timeline, metadatos sin texto |
@@ -74,3 +75,29 @@
 | Historial de sincronizaciones programadas | `get_sence_implementation_syncs` | `{ "implementation_id": 345, "source": "scheduled" }` | tiempos, conteos, errores |
 | DJs pendientes | `get_sence_implementation_declarations` | `{ "implementation_id": 345, "status": "progress" }` | sin PII por defecto |
 | DJs con nombre/email/RUT | `get_sence_implementation_declarations` | `{ "implementation_id": 345, "include_pii": true }` | requiere `mcp.clients.pii.read` |
+
+## Autoría de cursos
+
+| Pregunta / intención | Tool | Args tipicos | Notas |
+| --- | --- | --- | --- |
+| ¿Puedo crear cursos por MCP? | `get_course_authoring_capabilities` | `{}` | Revisar `write_enabled` y `permissions` |
+| ¿Qué campos y tipos hay? | `get_course_authoring_schema` | `{}` o `{ "activity_type": "ContentVideo" }` | No inventar tipos |
+| Crear borrador | `create_course` | `{ "name": "...", "idempotency_key": "..." }` | `created_via_mcp` |
+| Agregar sección | `create_course_section` | `{ "course_id", "name", "description?" }` | `description` = objetivo de módulo |
+| Preparar subida imagen/PDF/zip/mp4 | `prepare_course_media_upload` | `{ "purpose", "filename" }` | `upload_url` + `file_url` + `content` + `instructions` |
+| Subir binario | (HTTP del LLM) | `PUT upload_url` con cuerpo binario y `Content-Type: application/octet-stream` | 200/204 |
+| Agregar actividad | `create_course_activity` | `{ "course_id", "content_type", "name", "duration", "points" }` | borrador |
+| Agregar actividad con media | `create_course_activity` | `{ "course_id", "content_type", "name", "content" }` | `content` con file_url temporal; create reprocesa y borra temp |
+| Quiz LENA con preguntas | `create_course_activity` | `{ "course_id", "content_type": "ContentAssistantQuiz", "name", "content?", "assistant_quiz_questions": [{ "question", "points?", "index?" }] }` | preguntas al mismo nivel que `content` |
+| Editar preguntas quiz LENA | `update_course_activity` | `{ "course_id", "activity_id", "patch": { "assistant_quiz_questions": [...] } }` | lista completa; conservar `id` |
+| Reemplazar video/documento | `prepare_course_media_upload` → PUT → `update_course_activity` | `{ "purpose":"video", "filename":"clip.mp4", "course_id", "activity_id" }` luego `patch.content.url=file_url` | `next_tool=update_course_activity` |
+
+| Asignar usuarios test al curso | `search_students` → `set_course_test_users` | filtros is_test/active; luego `{ "course_id", "front_user_ids": [..] }` | solo is_test; lista vacia limpia |
+| Documentos complementarios | `prepare_course_media_upload` → PUT → `set_course_complement_materials` | `purpose: complement_material` | lista completa |
+| Bitácora de autoría | `get_course_authoring_log` / `append_course_authoring_log` | `{ "course_id", "summary": "..." }` | leer al retomar chat |
+| Mover/reordenar actividad | `add_activity_to_course` / `reorder_course_content` | `{ course_id, activities: [{id, section_id, level}] }` | IDs inexistentes → not_found |
+| Cerrar curso | `update_course` | `{ "course_id", "expected_version", "patch": { "opened": false } }` | `closed=true`; no más actividades nuevas |
+| Eliminar actividad | `delete_course_activity` | `{ "course_id", "activity_id" }` | confirmar con el usuario primero |
+| ¿Listo para publicar? | `validate_course_for_publication` | `{ "course_id" }` | |
+| Publicar | `publish_course` | `{ "course_id", "expected_version" }` | confirmación humana |
+| Despublicar | `request_course_unpublish_code` → humano pega OTP → `unpublish_course` | challenge + otp | nunca leer Gmail |

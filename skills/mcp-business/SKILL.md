@@ -1,72 +1,36 @@
 ---
 name: mcp-business
-description: Playbook de Closelly MCP App (connector /mcp/business). Invoca con /closelly o /LENA. Tools single-tenant, scopes OAuth, PII, analytics, SENCE y exports.
-license: MIT
-metadata:
-  plugin_name: closelly-ai-plugins
-  plugin_version: "1.12.0"
-  plugin_display_name: Closelly MCP App
-  mcp_server: closelly-business
-  mcp_url: https://auth.closelly.com/mcp/business
-  invoke: "/closelly or /LENA"
+description: Playbook for Closelly MCP Business (/mcp/business). Single-tenant client tools, PII scopes, progress metrics. Use with client connector.
 ---
 
-# Closelly MCP App
+# Closelly MCP Business
 
-Playbook para usar el MCP de empresa (cliente). Nombre visible: **Closelly MCP App**. Comandos: **`/closelly`** o **`/LENA`**. Solo el business de la sesión OAuth. Este repositorio es la fuente portable; el servidor vive en el backend Closelly.
-
-Conectar el MCP **y** usar `/closelly` o `/LENA`. No uses este skill con `/mcp/internal` (ops Closelly).
-
-## Connector
-
-| Campo | Valor |
-|-------|--------|
-| Nombre | `closelly-business` |
-| URL | `https://auth.closelly.com/mcp/business` |
-| Transporte | HTTP (JSON-RPC MCP) |
-| Auth | OAuth 2.0 (User email + password, no InternalCredential) |
-| Login | `https://auth.closelly.com/oauth/login` |
-| Resource metadata | `https://auth.closelly.com/.well-known/oauth-protected-resource/mcp/business` |
-| Authorization server | `https://auth.closelly.com/.well-known/oauth-authorization-server/mcp/business` |
-| Config portable | `config/mcp.business.json` |
-| Claude Code | `.mcp.json` en la raíz del plugin (OAuth al primer uso de tools) |
-| ChatGPT UI | `agents/openai.yaml` (display_name: Closelly MCP App) |
-| ChatGPT/Codex MCP | Bundle: `mcpServers` → `.mcp.json` (OAuth DCR). `.app.json` opcional. |
-| Comandos | `/closelly` y `/LENA` (`commands/`) |
-
-## Coexistencia por host
-
-| Host | Skill | Connector MCP |
-|------|-------|----------------|
-| **ChatGPT / Codex** | Closelly MCP App + `/closelly` o `/LENA` | Plugin declara `mcpServers` → `.mcp.json`. Conecta `closelly-business` (OAuth DCR). `.app.json` opcional. |
-| **Claude Code** | Plugin + `/closelly` o `/LENA` | **`.mcp.json`** en la raíz: OAuth de User al primer uso de tools. |
-| **Claude.ai / Cowork** | Esta skill si está instalada | Siempre **manual**: Settings → custom connector → URL `https://auth.closelly.com/mcp/business`. El repo no puede preconfigurar Claude.ai. |
-| **GitHub Copilot CLI** | Plugin + esta skill | Añade el MCP HTTP con la misma URL y OAuth de User. |
-| **Cursor** | `cp -r` a `~/.cursor/skills/` | Connector MCP OAuth en Cursor. |
+Instrucciones para usar el MCP de empresa (cliente). Solo el business de la sesión OAuth. Conectar el MCP **y** instalar esta habilidad.
 
 ## Distribución
 
-Fuente portable: este plugin (`skills/mcp-business/`). ZIP público del backend:
+Descargar: `https://auth.closelly.com/skills/closelly-skill.zip`
 
-`https://auth.closelly.com/skills/closelly-skill.zip`
-
-| Host | Cómo usar esta skill |
-|------|----------------------|
-| **ChatGPT / Codex** | Instala Closelly MCP App; conecta MCP `closelly-business`; usa `/closelly` o `/LENA` |
-| **Claude Code** | Instala el plugin; usa `/closelly` o `/LENA`; `.mcp.json` dispara OAuth |
-| **GitHub Copilot CLI** | Instala el plugin; usa esta skill como contexto del MCP Business |
+| Host | Cómo instalar |
+|------|----------------|
+| **ChatGPT** | Habilidades → Cargar → ZIP; connector MCP URL `…/mcp/business` |
+| **Claude** | Skills → Upload ZIP; conectar MCP `…/mcp/business` |
 | **Cursor** | Descomprimir o `cp -r` a `~/.cursor/skills/`; conectar MCP OAuth |
 
-El ZIP del backend debe contener la carpeta `mcp-business/` con `SKILL.md` (no archivos sueltos en la raíz).
+El ZIP debe contener la carpeta `mcp-business/` con `SKILL.md` (no archivos sueltos en la raíz).
 
 ## Conectar MCP
 
-1. Custom Connector → URL exacta `https://auth.closelly.com/mcp/business`.
+1. Custom Connector → URL exacta (p. ej. `https://auth.closelly.com/mcp/business`).
 2. OAuth: `/oauth/login` con **User** (email + password), no InternalCredential.
 3. Si el User tiene varios businesses con `mcp_enabled`, elegir uno; si tiene uno, se selecciona solo.
-4. Prerrequisito: `business.mcp_enabled = true`.
-5. Scopes base: `mcp.clients.students.read`, `mcp.clients.progress.read`, `mcp.clients.reports.read`, `mcp.clients.export`, opcional `mcp.clients.pii.read` (contacto + valores de campos personalizados) y `mcp.clients.interactions.read` (texto de conversaciones / respuestas crudas de evaluaciones).
-6. Scopes analíticos por dominio (uno por familia de tools): `mcp.clients.activities.read`, `mcp.clients.assessments.read`, `mcp.clients.lena.conversations.read`, `mcp.clients.lena.metrics.read`, `mcp.clients.surveys.read`, `mcp.clients.challenges.read`, `mcp.clients.campaigns.read`, `mcp.clients.gamification.read`, `mcp.clients.news.read`, `mcp.clients.communications.read`, `mcp.clients.analytics.read`.
+4. Reconexión (ChatGPT/Claude/etc.): siempre pide login de nuevo; no reutiliza la sesión OAuth previa, para poder cambiar de cuenta o de empresa.
+5. Prerrequisito: `business.mcp_enabled = true`.
+6. Scopes base: `mcp.clients.students.read`, `mcp.clients.progress.read`, `mcp.clients.reports.read`, `mcp.clients.export`, opcional `mcp.clients.pii.read` (contacto + valores de campos personalizados) y `mcp.clients.interactions.read` (texto de conversaciones / respuestas crudas de evaluaciones).
+7. Scopes analíticos por dominio (uno por familia de tools): `mcp.clients.activities.read`, `mcp.clients.assessments.read`, `mcp.clients.lena.conversations.read`, `mcp.clients.lena.metrics.read`, `mcp.clients.surveys.read`, `mcp.clients.challenges.read`, `mcp.clients.campaigns.read`, `mcp.clients.gamification.read`, `mcp.clients.news.read`, `mcp.clients.communications.read`, `mcp.clients.analytics.read`.
+8. Scopes de autoría (opcionales, no en el conector base): `mcp.clients.courses.create`, `mcp.clients.courses.update`, `mcp.clients.courses.activities.write`, `mcp.clients.courses.publish`, `mcp.clients.courses.unpublish`. Además requieren `mcp_write_enabled` y permisos personales por User–business.
+
+No usar este skill con `/mcp/internal` (ops Closelly).
 
 ## Audiencia
 
@@ -123,21 +87,90 @@ Las 18 tools analíticas (`get_student_activity_progress`, evaluaciones, LENA, e
 | `list_news`, `get_news_engagement` | `mcp.clients.news.read` |
 | `get_communications_summary`, `search_communications` | `mcp.clients.communications.read` |
 | `get_engagement_summary` | `mcp.clients.analytics.read` |
+| `get_course_authoring_capabilities`, `get_course_authoring_schema`, `validate_course_for_publication` | cualquiera de lectura de progreso **o** scopes de autoría |
+| `create_course` | `mcp.clients.courses.create` + permiso personal + `mcp_write_enabled` |
+| `update_course`, `create_course_section`, `update_course_section`, `list_course_test_users`, `set_course_test_users`, `set_course_complement_materials`, `append_course_authoring_log` | `mcp.clients.courses.update` + permiso |
+| `get_course_authoring_log` | cualquiera de lectura de progreso **o** scopes de autoría |
+| `create_course_activity`, `update_course_activity`, `delete_course_activity`, `prepare_course_media_upload`, `add_activity_to_course`, `reorder_course_content` | `mcp.clients.courses.activities.write` (+ `courses.update` personal) |
+| `publish_course`, `publish_course_activity` | `mcp.clients.courses.publish` |
+| `request_course_unpublish_code`, `unpublish_course` | `mcp.clients.courses.unpublish` (OTP al email del User OAuth) |
 | PII (contacto) y valores de campos personalizados en listados / detalle / export / participantes | `mcp.clients.pii.read` (adicional) |
 | Texto de conversaciones (`include_message_text`, `get_lena_conversation` con `content_mode=full`), respuestas crudas (`include_assessment_answers`) y feedback/reportes de evaluación (`get_conversational_assessment`) | `mcp.clients.interactions.read` (adicional) |
 
-## Flujo recomendado
+## Autoría de cursos (escritura)
+
+Prerrequisitos: `business.mcp_enabled` **y** `business.mcp_write_enabled`, scopes OAuth de escritura, permisos personales en `businesses_users.mcp_permissions`.
+
+1. `get_course_authoring_capabilities` → `get_course_authoring_schema`.
+2. Crear/editar borradores (`create_course`, secciones, actividades). Multimedia: `prepare_course_media_upload` (URLs temporales; opcional `activity_id` si es update) → **HTTP PUT** a `upload_url` → `create_course_activity` / `update_course_activity` con `content.url` = `file_url` temporal (esas tools reprocesan al destino definitivo y borran el temp). Crear **no** publica.
+3. Cerrar curso terminado: `update_course` con `patch: { opened: false }` (exige actividades publicadas, sin deshabilitadas/programadas; falla con `validation_error` si no). Reabrir: `opened: true`.
+
+3b. Usuarios test del curso: filtrar con `search_students` (`is_test` + `active`), asignar con `set_course_test_users` (reemplazo completo; `[]` limpia) y listar con `list_course_test_users`. No es matrícula general.
+3c. Documentos complementarios: `prepare_course_media_upload(purpose: "complement_material")` → PUT → `set_course_complement_materials` (lista completa; `[]` limpia).
+3d. Bitácora AI: al retomar un curso llamar `get_course_authoring_log`; tras decisiones relevantes `append_course_authoring_log(summary, details?)`. También viene en `get_course_detail` / payloads de autoría.
+
+4. `validate_course_for_publication` → `publish_course_activity` / `publish_course` solo con confirmación del usuario.
+5. Eliminar actividad: `delete_course_activity` (con confirmación del usuario). Sin eliminar cursos ni matricular.
+6. Despublicar: `request_course_unpublish_code` (OTP por correo al User conectado) → el humano entrega el código → `unpublish_course`. Nunca obtener el OTP automáticamente.
+
+### Portada de curso
+
+Preparar con `prepare_course_media_upload(purpose: "course_image", filename: …, course_id: …)`
+y subir el binario a `upload_url` con los `headers` devueltos. Tras HTTP 200/204, llamar
+`update_course` con `patch: {image_url: file_url}` y `expected_version` actual; el prepare devuelve
+`next_tool` y `next_arguments` listos. Para crear un curso con portada, preparar sin `course_id`
+y pasar `image_url: file_url` y `name` a `create_course`. Verificar `image_url` definitivo en la
+respuesta. Para reemplazar repetir el flujo; para quitar enviar `patch: {image_url: ""}`.
+
+### Imágenes en Tarjetas de contenido
+
+Usar `ContentCanvas` (Tarjetas de contenido); `ContentImage` (Carrusel de fotos) está deprecado
+y no se puede crear/editar por MCP. Consultar el schema filtrado por `ContentCanvas`.
+Preparar cada PNG/SVG con `prepare_course_media_upload(purpose: "image", filename: …, course_id: …)`;
+hacer PUT binario a `upload_url` con los `headers` devueltos. Tras HTTP 200/204, reunir los
+`file_url` en `canvas_cards: [{body_url: file_url}, …]`, al mismo nivel que `content`, y llamar
+`create_course_activity` con `content_type: "ContentCanvas"`. No usar `url_images`, `children`
+ni `genially_file`. PNG: `content.body_type: "url-png"`; SVG: `"url"`. El orden inicial es el del arreglo.
+La respuesta incluye `activity.content.canvas_cards` con IDs y URLs definitivas: verificar
+que se guardaron todas las tarjetas. Para actualizar, `patch.canvas_cards` es la lista completa:
+conservar IDs de las que se mantienen, usar `index` para reordenarlas y omitir IDs para nuevas.
+Las omitidas se eliminan; omitir el campo entero conserva todas. La lista no puede estar vacía.
+Si la conexión no expone `canvas_cards`, necesita la actualización del MCP; un borrador vacío
+fallará con `cards empty`. Ver `docs/mcp_course_authoring.md` para un ejemplo de cuatro imágenes.
+
+
+### Evidencias (pregunta abierta, fotografía y video)
+
+Usar `ContentTextEvidence` (Pregunta abierta), `ContentImageEvidence` (Evidencia en fotografía) y
+`ContentVideoEvidence` (Evidencia en video). El alumno entrega la evidencia; no usar
+`prepare_course_media_upload` ni `content.url`/`url_images`. Opcional:
+`content.approval_requirements` con los criterios de corrección. Requieren corrección humana.
+`ContentAudioEvidence` no está habilitada en MCP. `ContentArticle` (Artículo) no existe en el
+producto actual: el schema lo lista en `deprecated_activity_types` / `non_creatable_activity_types`
+y `create_course_activity` lo rechaza.
+
+### Quiz conversacional LENA (`ContentAssistantQuiz`)
+
+Las preguntas van en `assistant_quiz_questions` **al mismo nivel que `content`** (no dentro de
+`content` ni como `children`). Consultar el schema filtrado por `ContentAssistantQuiz`.
+Al crear, el arreglo es obligatorio (`question` requerido; `points` default 1; `index` default =
+posición en el arreglo). `content.prompt` y `content.approved_with` son opcionales. La respuesta
+incluye `activity.assistant_quiz_questions` con IDs: verificar que se guardaron todas. Para
+actualizar, `patch.assistant_quiz_questions` es la lista completa (conservar `id`, omitir para
+nuevas; omitidas se eliminan junto con feedbacks de aprendices); sin el campo no se tocan las
+preguntas. Ver `docs/mcp_course_authoring.md`.
+
+Errores de escritura: `mcp_write_disabled`, `forbidden_permission`, `conflict`, `validation_error`, `otp_invalid` / `otp_expired` / `otp_used` / `otp_blocked` / `otp_delivery_failed`.
+
+## Flujo recomendado (3 niveles)
 
 1. **Descubrimiento:** `get_business` → `list_courses` → `list_groups` → `search_students` (usa `include_summary` para traer perfil resumido + grupos + sesiones).
 2. **SENCE:** `list_sence_implementations` → `get_sence_implementation` → historial/declaraciones según necesidad.
 3. **Análisis:** `get_reports_summary` (con `from_date`/`to_date`/`group_by` para el bloque `engagement`) → `get_progress` / `get_course_progress_summary` → `get_student` / `get_student_progress` / `get_student_activity`.
 4. **Exportación:** `export_course_progress` / `export_business_progress` → entregar al usuario el `download_url` del archivo `.json` (no incrustar el contenido en la conversación). El enlace **caduca a los 60 minutos**.
+5. **Autoría (si habilitada):** ver sección anterior.
 
 Nunca pedir un `course_id` al usuario si puedes obtenerlo con `list_courses`.
-
-## Autoría de cursos (skill aparte)
-
-Crear, editar, validar, publicar o despublicar cursos se documenta en [`../create-courses/SKILL.md`](../create-courses/SKILL.md). El brief y el plan pedagógico viven en [`../instructional-design/SKILL.md`](../instructional-design/SKILL.md). Usa scopes opcionales `mcp.clients.courses.create|update|activities.write|publish|unpublish` que **no** forman parte de los scopes base del plugin y requieren consentimiento explícito. Este playbook no usa tools de escritura.
 
 ## Exportaciones (archivo .json descargable)
 
@@ -219,19 +252,17 @@ Snapshot de matrículas (`unit: enrollments`), todas las filas:
 - Opcional `course_id` para limitar a un curso; sin él exporta **todas** las matrículas del tenant.
 - Opcional `exclude_test_users: true` para omitir usuarios `is_test`.
 
-Detalle de estructura: [references/tools-reference.md](references/tools-reference.md).
-
 ## Tools (resumen)
 
-Inventario actual: **35 tools**.
+Inventario actual: **57 tools** (35 lectura + 22 autoría).
 
 | Tool | Uso | Respuesta clave |
 |------|-----|-----------------|
 | `get_business` | Tenant de la sesión | `id`, `name`, `cif`, `sub_domain`, `active` |
 | `list_courses` | Descubrir cursos e ids | `courses[]` con `id`, `students_count`, `average_progress` |
 | `list_groups` | Descubrir grupos (categorías no de sistema) | `groups[]` con `id`, `name`, `students_count` |
-| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `include_summary`; sin PII por defecto |
-| `get_student` | Perfil consolidado / vista 360 | Secciones núcleo + opcional `include: ["360"]` (challenges, rooms, sence, devices, login_url); PII/interactions según scope |
+| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `login_url` solo con PII; `include_summary`; sin PII por defecto |
+| `get_student` | Perfil consolidado / vista 360 | Default pide `login_url` pero solo se emite con `mcp.clients.pii.read`; opcional `include: ["360"]`; PII/interactions según scope |
 | `get_student_progress` | Avance de una persona | `courses[]` con % y fechas |
 | `get_student_activity` | Timeline transversal de una persona | `events[]` (sesiones, vistas, actividades, conversaciones), metadatos sin texto |
 | `get_progress` | Métricas globales o por curso | `unit`, `total_enrollments`, `metrics` |
@@ -268,8 +299,8 @@ Inventario actual: **35 tools**.
 | `search_communications` | Metadata de comunicaciones (sin contenido) | `communications[]` con estados de envío |
 | `get_engagement_summary` | KPIs de sesiones | activos, sesiones, DAU/WAU/MAU, stickiness, duración |
 
-Detalle: [references/tools-reference.md](references/tools-reference.md).  
-Ejemplos: [references/examples.md](references/examples.md).
+Detalle: [tools-reference.md](tools-reference.md).  
+Ejemplos: [examples.md](examples.md).
 
 ## vs MCP Internal (ops)
 
@@ -278,7 +309,3 @@ Ejemplos: [references/examples.md](references/examples.md).
 - `get_course_detail` existe en ambos, pero Business rechaza cursos de otro business (`Course not found`).
 - Export Business: `export_course_progress` / `export_business_progress` → `.json` en S3 + `download_url` (60 min). `export_course_progress` puede incluir chats LENA (`include_lena_conversations`); el texto de los mensajes y las respuestas crudas de evaluaciones requieren `mcp.clients.interactions.read`. Internal: `export_course_progress` / `export_business_progress` → mismo patrón S3; PII e interacciones incluidas sin scopes extra (ops).
 - Sin `json_config` administrativo.
-
-## Producción de actividades y recursos
-
-Para crear tarjetas, videos educativos con Remotion, audio y archivos de una actividad, usa [create-activities](../create-activities/SKILL.md). Para generar el ZIP de Interactivo Closelly, usa [closelly-interactive](../closelly-interactive/SKILL.md). La escritura y publicación de registros sigue el flujo de [create-courses](../create-courses/SKILL.md).

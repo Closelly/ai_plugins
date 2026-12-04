@@ -84,7 +84,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 
 - **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para contacto y `custom_fields`; + `mcp.clients.interactions.read` para texto de `rooms`)
 - **Input (required):** `student_id`; opcional `include`
-- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`, `login_url`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary).
+- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`, `login_url`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary, login_url). `login_url` solo se emite con `mcp.clients.pii.read`.
 - **Success (núcleo):**
 
 ```json
@@ -261,7 +261,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
   "course_id": 1075,
   "business_id": 106,
   "file_name": "clientes-felices-progreso.json",
-  "download_url": "https://s3-[REDACTED].amazonaws.com/[REDACTED]/...?X-Amz-...",
+  "download_url": "https://s3-sa-east-1.amazonaws.com/closelly-prod/...?X-Amz-...",
   "expires_at": "2026-08-11T22:00:00Z",
   "expires_in_seconds": 3600,
   "format": "json",
@@ -601,3 +601,88 @@ Las cuatro tools usan `mcp.clients.progress.read` y siempre quedan limitadas al 
 - Sin `include_pii`: devuelve IDs técnicos (`sence_user_id`, `front_user_id`) y estado DJ.
 - `include_pii: true` requiere además `mcp.clients.pii.read`; agrega nombre, email y UID/RUT.
 - No devuelve `doc_declaration_url`.
+
+## Autoría de cursos (escritura)
+
+Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la tool, permiso personal en `businesses_users.mcp_permissions`. Errores: `mcp_write_disabled`, `forbidden_permission`, `insufficient_scope`, `conflict`, `validation_error`, `not_found`, `otp_*`.
+
+### get_course_authoring_capabilities
+- **Scope:** cualquiera de progress.read o scopes de autoría
+- **Input:** (ninguno)
+- **Success:** `write_enabled`, `permissions`, `supported`, `tools`
+
+### get_course_authoring_schema
+- **Input opcional:** `activity_type`
+- **Success:** campos de curso/sección/actividad, `activity_types`, `forbidden_update_keys`
+
+### create_course
+- **Scope/permiso:** `courses.create`
+- **Input:** `name` (req), campos de curso, `idempotency_key`
+- **Success:** curso en `preview` con `created_via_mcp: true` y `version`
+
+### update_course
+- **Scope/permiso:** `courses.update`
+- **Input:** `course_id`, `patch`, `expected_version`
+- **Cerrar curso:** `patch.opened=false` → `update_status=close`, `closed=true` (requiere actividades publicadas; si hay deshabilitadas/programadas → `validation_error` y no muta). Reabrir: `opened=true`
+- Respuesta incluye `opened`, `closed`, `update_status`
+- Rechaza status/publish/delete/enroll en el patch
+
+### create_course_section / update_course_section
+- **Scope/permiso:** `courses.update`
+- Sección pertenece al curso del tenant
+- Campos: `name` (req en create), `description` (opcional = **objetivo de aprendizaje del módulo**; mismo significado que Backoffice Actividades / `design_summary.modules[].objective`), `sence_code`, `position`
+- Respuesta `section` incluye `description`
+- Crear sección falla si el curso está cerrado (`opened=false`)
+
+### prepare_course_media_upload
+- **Scope/permiso:** `courses.activities.write` (+ `courses.update` y `courses.activities.manage`)
+- **Input:** `purpose` (`image`|`course_image`|`document`|`video`|`audio`|`zip`|`complement_material`), `filename` (con extensión); opcionales `mime_type`, `course_id`, `activity_id` (si actualizas una actividad existente → `next_tool=update_course_activity`)
+- **Success:** `temporary: true`, `upload_url` (PUT firmado temporal), `file_url`, `content` listo, `object_key` bajo `uploads/frontend/.../temporal/mcp/`, `instructions`, `next_arguments`
+- **Cómo sube el LLM el archivo:** HTTP PUT del binario a `upload_url` con `Content-Type: application/octet-stream`. Luego pasar `content.url` (o `canvas_cards`) con `file_url` a `create_course_activity` / `update_course_activity`.
+
+### create_course_activity / update_course_activity / delete_course_activity / add_activity_to_course / reorder_course_content
+- **Reorder:** `reorder_course_content` exige IDs existentes del curso (responde `not_found` si faltan). Devuelve `sections` y `activities` ordenadas.
+- **Scope:** `courses.activities.write` (+ permiso `courses.update` y `courses.activities.manage`)
+- Crear deja `enabled: false` (no publica); falla si el curso está cerrado
+- **Update de archivos (video/audio/documento/zip/iframe):** `prepare_course_media_upload(activity_id: …)` → PUT → `update_course_activity` con `patch.content.url=file_url`; reprocesa (Vimeo/S3/Interactivo), persiste `content` y borra el temp. Respuesta incluye `activity.content.url`
+- **ContentAssistantQuiz (quiz LENA):** `assistant_quiz_questions` obligatorio en create (mismo nivel que `content`); cada ítem `question` (req), `points`, `index`. `content.prompt` / `content.approved_with` opcionales. Update: `patch.assistant_quiz_questions` es lista completa (conservar `id`; omitidas se eliminan). Respuesta: `activity.assistant_quiz_questions` + `activity.content`
+- **delete_course_activity:** elimina la actividad (mismo flujo Back Office). Input: `course_id`, `activity_id`; opcional `expected_version`. Pedir confirmación al usuario antes de llamar
+
+
+### list_course_test_users / set_course_test_users
+- **Scope:** `mcp.clients.courses.update` (+ permiso `courses.update`)
+- **list Input:** `course_id`
+- **set Input:** `course_id`, `front_user_ids` (array; reemplazo completo; `[]` limpia)
+- **Reglas:** solo FrontUsers del tenant con `is_test`. Filtrar candidatos con `search_students` + filtro `is_test` y `active`.
+- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email`/`login_url` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII. `skipped_ids` = ya inscritos (vía grupos); asignar puede reiniciar progreso.
+
+### set_course_complement_materials
+- **Scope:** `mcp.clients.courses.update`
+- **Input:** `course_id`, `materials` (lista completa `[{url, name, file_type, date?}]`; `[]` limpia)
+- **Upload:** `prepare_course_media_upload(purpose: "complement_material", filename, course_id)` → PUT → `file_url` en `materials[].url`
+- **Output:** `complement_material` + `course`
+
+### get_course_authoring_log / append_course_authoring_log
+- **get Scope:** cualquiera de `AUTHORING_READ_SCOPES`
+- **append Scope:** `mcp.clients.courses.update`
+- **get Input:** `course_id` → bitácora completa
+- **append Input:** `course_id`, `summary` (requerido), `details` (opcional)
+- **Entrada:** `{id, at, by_user_id, summary, details?}` append-only en `courses.authoring_log`
+- **Uso:** leer al inicio de un chat sobre el curso; append tras decisiones relevantes
+- **Límites:** summary ≤ 500 chars, details ≤ 4000; append con lock. `course_payload` solo expone `authoring_log_count`.
+
+### validate_course_for_publication
+- **Success:** `ok`, `blockers`, `warnings` sin mutar estado
+
+### publish_course_activity / publish_course
+- **Scope/permiso:** `courses.publish`
+- Reutiliza validaciones de Back Office (`update_status` / `change_status`)
+
+### request_course_unpublish_code
+- **Scope/permiso:** `courses.unpublish`
+- Envía OTP al email del User OAuth; respuesta: `challenge_id`, `expires_at`, `recipient_email_masked` (nunca el código)
+- TTL 15 min, max 5 intentos, max 3 reenvíos / ventana, cooldown 60s
+
+### unpublish_course
+- **Input:** `course_id`, `challenge_id`, `otp`, `expected_version`
+- Consume OTP atómicamente y deja el curso en `preview`

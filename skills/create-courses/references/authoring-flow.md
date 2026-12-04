@@ -77,3 +77,14 @@ Registrar qué operaciones están disponibles y recortar el plan a ellas.
 - Eliminar cursos, secciones o actividades.
 - Matricular o asignar usuarios.
 - Solicitar scopes automáticamente o modificar la conexión OAuth.
+
+## Contexto, testers y complementarios
+
+| Paso | Tool | Notas |
+|------|------|-------|
+| Retomar curso | `get_course_authoring_log` | Leer bitácora completa |
+| Registrar decisión | `append_course_authoring_log` | summary + details opcionales |
+| Testers | `search_students` → `set_course_test_users` | Solo is_test; no matrícula general |
+| Complementarios | `prepare` purpose `complement_material` → `set_course_complement_materials` | Lista completa; [] limpia |
+| Cerrar | `update_course` patch `opened` | Requiere actividades publicadas |
+| Mover/reordenar | `add_activity_to_course` / `reorder_course_content` | IDs inexistentes → not_found |

@@ -36,7 +36,7 @@ No están en `baseScopes` de `.mcp.json` / `mcp.json` / `config/mcp.business.jso
 | Scope | Familia de tools (referencial) |
 |-------|--------------------------------|
 | `mcp.clients.courses.create` | `create_course` |
-| `mcp.clients.courses.update` | `update_course`, `create_course_section`, `update_course_section`, `reorder_course_content` |
+| `mcp.clients.courses.update` | `update_course`, `create_course_section`, `update_course_section`, `reorder_course_content`, `list_course_test_users`, `set_course_test_users`, `set_course_complement_materials`, `append_course_authoring_log` |
 | `mcp.clients.courses.activities.write` | `create_course_activity`, `update_course_activity`, `add_activity_to_course` |
 | `mcp.clients.courses.publish` | `validate_course_for_publication`, `publish_course_activity`, `publish_course` |
 | `mcp.clients.courses.unpublish` | `request_course_unpublish_code`, `unpublish_course` |
@@ -87,7 +87,8 @@ Detalle y checklist en [references/authoring-flow.md](references/authoring-flow.
 2. **Descubrimiento de autoría:** `get_course_authoring_capabilities` → `get_course_authoring_schema`. Confirma qué tools y scopes están disponibles. Si falta algo, informa y detente o reduce el alcance.
 3. **Brief / plan pedagógico:** si falta diseño, deriva a `instructional-design`; si el usuario ya trae estructura, reúne campos obligatorios del schema real.
 4. **Plan MCP:** presenta el plan (curso → secciones → actividades con `content_type` reales) y espera aprobación antes de escribir.
-5. **Crear/editar en orden:** `create_course` → `create_course_section` (por sección) → `create_course_activity` → `add_activity_to_course` → `reorder_course_content`. Para cambios, `update_*`. Tras cada bloque, verifica con `get_course_detail`.
+5. **Contexto:** si el curso ya existe, `get_course_authoring_log` al inicio; `append_course_authoring_log` tras decisiones. Testers con `set_course_test_users`. Complementarios con `set_course_complement_materials`.
+6. **Crear/editar en orden:** `create_course` → `create_course_section` (por sección) → `create_course_activity` → `add_activity_to_course` → `reorder_course_content`. Para cambios, `update_*`. Tras cada bloque, verifica con `get_course_detail`.
 6. **Validar:** `validate_course_for_publication`. Reporta bloqueantes y advertencias; corrige o pide decisión. No publiques con bloqueantes.
 7. **Publicar (opcional, con confirmación explícita):** `publish_course_activity` (las que apliquen) → `publish_course`. Verifica el estado final con `get_course_detail`.
 8. **Despublicar (solo si se pide):** flujo OTP de abajo.

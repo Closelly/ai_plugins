@@ -139,14 +139,15 @@ Si la conexión no expone `canvas_cards`, necesita la actualización del MCP; un
 fallará con `cards empty`. Ver `docs/mcp_course_authoring.md` para un ejemplo de cuatro imágenes.
 
 
-### Evidencias en fotografía y video
+### Evidencias (pregunta abierta, fotografía y video)
 
-Usar `ContentImageEvidence` (Evidencia en fotografía) y `ContentVideoEvidence` (Evidencia en video).
-El alumno sube la evidencia; no usar `prepare_course_media_upload` ni `content.url`/`url_images`.
-Opcional: `content.approval_requirements` con los criterios de corrección. Requieren corrección humana.
-`ContentTextEvidence` (Pregunta abierta) y `ContentAudioEvidence` no están habilitadas en MCP.
-`ContentArticle` (Artículo) no existe en el producto actual: el schema lo lista en
-`deprecated_activity_types` / `non_creatable_activity_types` y `create_course_activity` lo rechaza.
+Usar `ContentTextEvidence` (Pregunta abierta), `ContentImageEvidence` (Evidencia en fotografía) y
+`ContentVideoEvidence` (Evidencia en video). El alumno entrega la evidencia; no usar
+`prepare_course_media_upload` ni `content.url`/`url_images`. Opcional:
+`content.approval_requirements` con los criterios de corrección. Requieren corrección humana.
+`ContentAudioEvidence` no está habilitada en MCP. `ContentArticle` (Artículo) no existe en el
+producto actual: el schema lo lista en `deprecated_activity_types` / `non_creatable_activity_types`
+y `create_course_activity` lo rechaza.
 
 ### Quiz conversacional LENA (`ContentAssistantQuiz`)
 

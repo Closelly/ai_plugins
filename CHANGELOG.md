@@ -2,6 +2,10 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.15.0
+
+- Rehabilita `ContentTextEvidence` (Pregunta abierta) en catálogo MCP y skills de autoría.
+
 ## 1.14.0
 
 - Catálogo de autoría MCP: sin `ContentArticle` ni evidencias texto/audio; sí `ContentImageEvidence` / `ContentVideoEvidence`.

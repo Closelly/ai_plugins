@@ -61,7 +61,7 @@ LENA es el agente conversacional de voz de Closelly: diálogo, feedback inmediat
 | Audio | `ContentAudio` |
 | Documento / presentación | `ContentDocument` / `ContentPresentation` |
 | Encuesta / brecha | `ContentSurvey` |
-| Tarea / evidencias | `ContentHomework`, `ContentImageEvidence` (foto), `ContentVideoEvidence` (video). No usar texto/audio evidencia ni Artículo por MCP. |
+| Tarea / evidencias | `ContentHomework`, `ContentTextEvidence` (pregunta abierta), `ContentImageEvidence` (foto), `ContentVideoEvidence` (video). No usar audio evidencia ni Artículo por MCP. |
 | Juego | `ContentGame` |
 | Blended / compliance | `ContentBlended` / `ContentCompliance` |
 | DJ SENCE | `ContentDj` (solo cursos SENCE; restricciones de edición) |

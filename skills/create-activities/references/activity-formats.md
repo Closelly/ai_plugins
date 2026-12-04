@@ -23,6 +23,7 @@ Referencia comprobada el **11 de noviembre de 2026** contra el schema de autorí
 | Compliance | `ContentCompliance` | Contenido y condición de cumplimiento que permita el schema; no hay un formato multimedia universal. |
 | Juego | `ContentGame` | Recurso o configuración de juego según la herramienta disponible; no asumir que acepta el ZIP de Interactivo Closelly. |
 | Declaración SENCE | `ContentDj` | Configuración propia de la plataforma para cursos SENCE; respetar las restricciones que exponga el flujo de autoría. |
+| Pregunta abierta | `ContentTextEvidence` | Consigna + `approval_requirements`; el alumno responde en texto. No usar prepare/media URL. Requiere corrección. |
 | Evidencia en fotografía | `ContentImageEvidence` | Consigna + `approval_requirements`; el alumno sube la foto. No usar prepare/media URL. Requiere corrección. |
 | Evidencia en video | `ContentVideoEvidence` | Consigna + `approval_requirements`; el alumno sube el video. No usar prepare/media URL. Requiere corrección. |
 
@@ -54,5 +55,5 @@ El backend de autoría documenta `file_uploads.mode=reference`: se usan referenc
 ## Tipos no creatables por MCP
 
 - `ContentArticle` (Artículo): no está en el producto actual; el schema lo marca como no creable.
-- `ContentTextEvidence` / `ContentAudioEvidence`: no habilitadas en MCP por ahora.
+- `ContentAudioEvidence`: no habilitada en MCP por ahora.
 - `ContentImage` (carrusel): deprecado; usar `ContentCanvas`.

@@ -1,7 +1,7 @@
 {
   "name": "closelly-ai-plugins",
-  "version": "1.15.0",
-  "description": "Closelly MCP App: skills y connector portable para ChatGPT/Codex, Claude Code y GitHub Copilot CLI.",
+  "version": "1.16.0",
+  "description": "Closelly skills and MCP Business for training analytics and course authoring.",
   "author": {
     "name": "Closelly Edutech SpA",
     "url": "https://closelly.com"
@@ -24,17 +24,19 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Closelly MCP App",
-    "shortDescription": "Consulta estudiantes, cursos, progreso y analytics de Closelly",
-    "longDescription": "Closelly MCP App. Invoca con /closelly o /LENA. Connector MCP Business en https://auth.closelly.com/mcp/business.",
+    "shortDescription": "Learning management with AI",
+    "longDescription": "Connect your authorized Closelly business account to ChatGPT to explore training courses, student progress, enrollment metrics and reports. Design microlearning courses, learning activities and interactive resources with five included skills. Course authoring actions are available only when enabled for your organization and explicitly authorized through OAuth scopes and the relevant confirmations. Data access is limited to the connected business and granted permissions. Some media creation features depend on the host's available tools.",
     "developerName": "Closelly Edutech SpA",
     "category": "Productivity",
     "capabilities": [
-      "Read"
+      "Read",
+      "Write"
     ],
-    "websiteURL": "https://closelly.com",
+    "websiteURL": "https://closelly.com/insights-mcp",
     "defaultPrompt": [
-      "/closelly consulta estudiantes, cursos, progreso y analytics del tenant Closelly.",
-      "/LENA consulta estudiantes, cursos, progreso y analytics del tenant Closelly."
+      "Which courses need attention in my organization?",
+      "Summarize course completion and progress.",
+      "Help me design a microlearning course."
     ],
     "brandColor": "#7C3AED",
     "composerIcon": "./assets/icon.png",

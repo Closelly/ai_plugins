@@ -23,19 +23,7 @@ Debe existir `.mcp.json` en la raíz con `mcpServers.closelly-business.url` = `h
 
 ## ChatGPT no conecta el MCP (solo carga Skills)
 
-Causas típicas:
-
-1. **Pre-1.9.0:** faltaba entrypoint MCP.
-2. **1.9.0:** existía `mcp.json`, pero `extensions.com.openai` en root `plugin.json` solo tenía `interface` y **reemplaza** el overlay `.codex-plugin` (se perdía `"mcpServers"`).
-
-Desde **1.10.0**:
-
-1. Root `plugin.json` debe incluir `"extensions": { "com.openai": { "mcpServers": "./.mcp.json", "interface": { ... } } }`.
-2. `.mcp.json` con `"type": "http"` + `oauth_resource` + OAuth DCR (mismo patrón Notion/Cloudflare).
-3. Reinstala/actualiza (`codex plugin marketplace upgrade closelly-ai-plugins`) y reinicia.
-4. Autoriza `closelly-business` cuando el host lo pida.
-
-`.app.json` con `asdk_app_…` sigue siendo opcional (directory App mapping pre-registrado).
+Verifica que el paquete portable incluye `plugin.json`, `mcp.json` (`streamable-http`, endpoint y auth OAuth DCR) y los cinco `skills/*/SKILL.md`. No uses el ZIP general del repositorio para la revisión pública. Reinstala/actualiza y autoriza la cuenta. Confirma la conexión y herramientas descubiertas; si OAuth falla, revisa el metadata del servidor. Ver [preparación pública](chatgpt-marketplace.md).
 
 ## Claude.ai / Cowork no ve el connector
 

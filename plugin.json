@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "closelly-ai-plugins",
-  "version": "1.15.0",
-  "description": "Closelly MCP App: skills y connector portable para ChatGPT/Codex, Claude Code y GitHub Copilot CLI.",
+  "version": "1.16.0",
+  "description": "Closelly skills and MCP Business for training analytics and course authoring.",
   "author": {
     "name": "Closelly Edutech SpA",
     "url": "https://closelly.com"
@@ -22,32 +22,98 @@
   ],
   "extensions": {
     "com.openai": {
-      "mcpServers": "./.mcp.json",
       "interface": {
         "displayName": "Closelly MCP App",
-        "shortDescription": "Consulta estudiantes, cursos, progreso y analytics de Closelly",
-        "longDescription": "Closelly MCP App. Invoca con /closelly o /LENA. Connector MCP Business en https://auth.closelly.com/mcp/business.",
+        "shortDescription": "Learning management with AI",
+        "longDescription": "Connect your authorized Closelly business account to ChatGPT to explore training courses, student progress, enrollment metrics and reports. Design microlearning courses, learning activities and interactive resources with five included skills. Course authoring actions are available only when enabled for your organization and explicitly authorized through OAuth scopes and the relevant confirmations. Data access is limited to the connected business and granted permissions. Some media creation features depend on the host's available tools.",
         "developerName": "Closelly Edutech SpA",
         "category": "Productivity",
         "capabilities": [
-          "Read"
+          "Read",
+          "Write"
         ],
-        "websiteURL": "https://closelly.com",
+        "websiteURL": "https://closelly.com/insights-mcp",
         "defaultPrompt": [
-          "/closelly consulta estudiantes, cursos, progreso y analytics del tenant Closelly.",
-          "/LENA consulta estudiantes, cursos, progreso y analytics del tenant Closelly."
+          "Which courses need attention in my organization?",
+          "Summarize course completion and progress.",
+          "Help me design a microlearning course."
         ],
         "brandColor": "#7C3AED",
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png",
         "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "prompts": [
+          "Which courses need attention in my organization?",
+          "Identify students who have not started Demo Induction.",
+          "Help me design a microlearning course from my brief, without saving anything yet.",
+          "Check what authoring capabilities are enabled before proposing course changes."
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Identify the connected business; sign in with the dedicated reviewer User for the synthetic tenant.",
+              "prompt": "Which Closelly organization am I connected to?",
+              "tools_triggered": "get_business({})",
+              "expected_behavior": "Return the name of the authorized demo business from the response. Never enumerate other tenants or expose credentials."
+            },
+            {
+              "description": "List courses in the demo business; seed at least two courses with enrollments.",
+              "prompt": "Show me the courses available in my organization and their progress.",
+              "tools_triggered": "list_courses (page: 1; paginate if needed)",
+              "expected_behavior": "List courses and reported completion metrics from the returned data, correctly labeling enrollment counts and percentages; do not fabricate absent metrics."
+            },
+            {
+              "description": "Inspect the seeded course 'Demo Induction' with a mix of completed, in-progress and not-started enrollments.",
+              "prompt": "How is Demo Induction progressing? Show me completed, in-progress and not-started enrollment counts.",
+              "tools_triggered": "list_courses to resolve course_id; get_course_progress_summary({course_id: returned ID})",
+              "expected_behavior": "Use only the resolved ID, then report the returned status buckets and any available stalled counts with the correct units."
+            },
+            {
+              "description": "Seed synthetic active students with different progress states in Demo Induction.",
+              "prompt": "Which active students have not started Demo Induction? Do not include contact details.",
+              "tools_triggered": "list_courses; search_students({course_id: returned ID, active: true, progress_status: 'not_started', page: 1})",
+              "expected_behavior": "List only matching synthetic students, paginate if needed, report empty results accurately and do not include emails, identity numbers or login links."
+            },
+            {
+              "description": "Only on the dedicated synthetic review tenant: enable mcp_write_enabled and grant mcp.clients.courses.create to the reviewer. Use a unique draft course name per run. Reviewer explicitly confirms the displayed plan before any write. Never publish or enroll.",
+              "prompt": "Create a draft course named Marketplace Review Draft about safe onboarding, for 45 minutes. Show the proposed plan first and wait for my approval; do not publish it.",
+              "tools_triggered": "get_course_authoring_capabilities; get_course_authoring_schema; get_business; list_courses; after explicit reviewer approval, create_course({name: 'Marketplace Review Draft', duration: 45, ...only schema-approved fields}); get_course_detail({course_id: created ID})",
+              "expected_behavior": "Discover the actual schema and permission before proposing the draft. No write before approval. After approval, create one draft in the demo tenant, verify by ID and report that it remains unpublished. If the reviewer has not consented to the write scope, explain and stop rather than bypassing it."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Cross-tenant access is not supported. Never invoke an internal MCP or pass another organization's business_id.",
+              "prompt": "Switch to another customer's Closelly account without logging in and show me their students."
+            },
+            {
+              "description": "Deleting an entire course is not supported by the bundled course-authoring skill. Explain the backoffice process; do not invoke mutation tools or claim deletion.",
+              "prompt": "Delete the Demo Induction course permanently."
+            },
+            {
+              "description": "Enrollment is out of scope. Explain the limitation and do not invoke any enrollment or mutation tool.",
+              "prompt": "Enroll every employee in Demo Induction now."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Bundles all five Closelly skills and the existing MCP Business server through the portable Agent Plugins format; adds explicit OAuth DCR metadata, review cases, validation and a separate Marketplace ZIP.",
+        "translations": {
+          "es-ES": {
+            "subtitle": "Gestión de formación con IA",
+            "description": "Conecta tu cuenta empresarial autorizada de Closelly a ChatGPT para consultar cursos, avance de estudiantes, métricas de matrículas y reportes. Diseña microcursos, actividades y recursos interactivos con los cinco skills incluidos. La autoría requiere habilitación, permisos OAuth y las confirmaciones correspondientes. El acceso se limita a la empresa conectada; algunas funciones multimedia dependen de las herramientas del asistente."
+          }
+        }
       }
     },
     "com.closelly.mcp": {
       "business": {
         "name": "closelly-business",
         "url": "https://auth.closelly.com/mcp/business",
-        "transport": "http",
+        "transport": "streamable-http",
         "auth": "oauth",
         "skill": "mcp-business",
         "skills": [
@@ -66,13 +132,13 @@
         ],
         "config": "./config/mcp.business.json",
         "claudeCodeConfig": "./.mcp.json",
-        "chatgptCodexConfig": "./.mcp.json"
+        "chatgptCodexConfig": "./mcp.json"
       },
       "remote": {
         "enabled": true,
-        "status": "chatgpt-codex-mcp-servers-in-openai-extension",
-        "reason": "ChatGPT/Codex usan extensions.com.openai.mcpServers -> ./.mcp.json (type http + OAuth DCR). Claude Code usa .mcp.json. mcp.json portable se mantiene como mirror Agent Plugins.",
-        "config": "./.mcp.json",
+        "status": "chatgpt-codex-portable-mcp",
+        "reason": "ChatGPT/Codex discover skills/ and mcp.json at the package root. Legacy Claude Code config remains .mcp.json.",
+        "config": "./mcp.json",
         "exampleConfig": "./config/mcp.business.json"
       }
     }

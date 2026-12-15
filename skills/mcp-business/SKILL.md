@@ -5,23 +5,19 @@ description: Playbook for Closelly MCP Business (/mcp/business). Single-tenant c
 
 # Closelly MCP Business
 
-Instrucciones para usar el MCP de empresa (cliente). Solo el business de la sesión OAuth. Conectar el MCP **y** instalar esta habilidad.
+Instrucciones para usar el MCP de empresa (cliente). Solo el business de la sesión OAuth. El plugin portable incluye este skill y el MCP Business; el usuario solo debe autorizar la conexión de su cuenta Closelly.
 
 ## Distribución
 
-Descargar: `https://auth.closelly.com/skills/closelly-skill.zip`
+- ChatGPT/Codex: instala **Closelly MCP App** como un solo plugin. El host descubre `skills/` y `mcp.json` en la raíz. Autoriza Closelly Business mediante OAuth; no necesitas instalar otro skill ni añadir otro connector manualmente.
+- Claude Code: instala desde el marketplace del repositorio; la configuración de compatibilidad es `.mcp.json`.
+- Otros hosts sin soporte de bundles: usa la distribución independiente del skill y conecta el MCP manualmente.
 
-| Host | Cómo instalar |
-|------|----------------|
-| **ChatGPT** | Habilidades → Cargar → ZIP; connector MCP URL `…/mcp/business` |
-| **Claude** | Skills → Upload ZIP; conectar MCP `…/mcp/business` |
-| **Cursor** | Descomprimir o `cp -r` a `~/.cursor/skills/`; conectar MCP OAuth |
-
-El ZIP debe contener la carpeta `mcp-business/` con `SKILL.md` (no archivos sueltos en la raíz).
+Si la conexión no está disponible, solicita al usuario que la autorice o reconecte desde el host. No pidas tokens, contraseñas ni códigos en el chat. No cambies a otro MCP ni inventes resultados.
 
 ## Conectar MCP
 
-1. Custom Connector → URL exacta (p. ej. `https://auth.closelly.com/mcp/business`).
+1. Autoriza el MCP Business incluido en el plugin (`https://auth.closelly.com/mcp/business`). Solo en hosts sin soporte del bundle, añade manualmente ese endpoint.
 2. OAuth: `/oauth/login` con **User** (email + password), no InternalCredential.
 3. Si el User tiene varios businesses con `mcp_enabled`, elegir uno; si tiene uno, se selecciona solo.
 4. Reconexión (ChatGPT/Claude/etc.): siempre pide login de nuevo; no reutiliza la sesión OAuth previa, para poder cambiar de cuenta o de empresa.

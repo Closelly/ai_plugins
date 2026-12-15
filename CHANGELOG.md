@@ -2,6 +2,12 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.16.0
+
+- Configuración portable MCP Business (Streamable HTTP, OAuth DCR con endpoints explícitos) y cinco skills en un mismo paquete.
+- Ficha de Marketplace y ocho casos de revisión; ZIP público separado, validador y lista de pendientes antes de enviar.
+- Conserva la compatibilidad Claude Code; no amplía scopes de escritura, PII o interacciones.
+
 ## 1.15.0
 
 - Rehabilita `ContentTextEvidence` (Pregunta abierta) en catálogo MCP y skills de autoría.

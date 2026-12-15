@@ -2,9 +2,8 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "closelly-business": {
-      "type": "http",
+      "type": "streamable-http",
       "url": "https://auth.closelly.com/mcp/business",
-      "oauth_resource": "https://auth.closelly.com/mcp/business",
       "extensions": {
         "com.openai": {
           "auth": {
@@ -19,7 +18,10 @@
               "mcp.clients.progress.read",
               "mcp.clients.reports.read",
               "mcp.clients.export"
-            ]
+            ],
+            "authorizationUrl": "https://auth.closelly.com/oauth/authorize",
+            "tokenUrl": "https://auth.closelly.com/oauth/token",
+            "registrationUrl": "https://auth.closelly.com/oauth/registration"
           }
         }
       }

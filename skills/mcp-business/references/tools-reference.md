@@ -12,7 +12,6 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 {
   "id": 106,
   "name": "Demo",
-  "cif": "76.XXX.XXX-X",
   "formal_name_business": "...",
   "sub_domain": "demo",
   "active": true,
@@ -64,7 +63,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 ## search_students
 
 - **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para PII y valores de campos personalizados)
-- **Input:** `page`, `per_page`, `query`, `email`, `rut`, `active`, `course_id`, `progress_status`, `min_progress`, `max_progress`, `group_id`, `is_test`, `front_user_type`, `last_activity_from`, `last_activity_to` (ISO8601), `custom_field` + `custom_field_value`, `include_summary`
+- **Input:** `page`, `per_page`, `query`, `email`, `active`, `course_id`, `progress_status`, `min_progress`, `max_progress`, `group_id`, `is_test`, `front_user_type`, `last_activity_from`, `last_activity_to` (ISO8601), `custom_field` + `custom_field_value`, `include_summary`
 - **Success sin PII:**
 
 ```json
@@ -75,16 +74,16 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 }
 ```
 
-- **Success con PII:** mismos campos + `name`, `email`, `rut`
+- **Success con PII:** mismos campos + `name`, `email`
 - **Con `include_summary: true`:** cada item agrega `front_user_type`, `is_test`, `last_connection`, `count_connections`, `usage_time_seconds`, `device`, `language`, `groups[]`; `custom_fields[]` solo con PII.
 - `progress_status`: `completed` | `in_progress` | `not_started`
-- `custom_field` acepta nombre o título del campo; filtra por igualdad exacta de `custom_field_value`.
+- `custom_field` acepta nombre o título de un campo permitido; filtra por igualdad exacta de `custom_field_value`. No buscar por RUT ni otros identificadores gubernamentales.
 
 ## get_student
 
 - **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para contacto y `custom_fields`; + `mcp.clients.interactions.read` para texto de `rooms`)
 - **Input (required):** `student_id`; opcional `include`
-- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`, `login_url`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary, login_url). `login_url` solo se emite con `mcp.clients.pii.read`.
+- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary). No se devuelven enlaces de acceso.
 - **Success (núcleo):**
 
 ```json
@@ -106,8 +105,8 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 }
 ```
 
-- **Con `include: ["360"]`:** además `contact`, `learning_summary` (cursos/medallas), `challenges` (`resume` + `items`), `rooms` (Lena), `sence` (usuario + implementaciones/declaraciones), `devices` (summary + items), `login_url`.
-- **Con PII:** `profile` agrega `name`, `lastname`, `email`, `rut`, `phone`; se incluye `custom_fields[]` / `contact`.
+- **Con `include: ["360"]`:** además `contact`, `learning_summary` (cursos/medallas), `challenges` (`resume` + `items`), `rooms` (Lena), `sence` (usuario + implementaciones/declaraciones), `devices` (summary + items).
+- **Con PII:** `profile` agrega `name`, `lastname`, `email`, `phone`; se incluye `custom_fields[]` / `contact`.
 - **Sin `interactions.read`:** mensajes de `rooms` vienen redactados (`message: "[redacted]"`).
 - **Errors:** `{ "error": "Student not found" }`
 
@@ -253,7 +252,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
   - `include_assessment_answers` — `true`|`false` (default `false`; respuestas crudas; requiere `mcp.clients.interactions.read`)
   - `include_message_text` — `true`|`false` (default `false`; conserva el texto de los mensajes; requiere `mcp.clients.interactions.read`)
   - `exclude_test_users` — `true`|`false` (default `false`; omite usuarios `is_test`)
-  - `include_pii` — `true`|`false` (default `false`; email/rut/phone; requiere scope PII)
+  - `include_pii` — `true`|`false` (default `false`; email/phone; requiere scope PII)
 - **Success (metadatos de descarga):**
 
 ```json
@@ -302,7 +301,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 }
 ```
 
-- **Sin `include_pii`:** se conservan id/name/lastname/estado/avance; se omiten `email`, `rut`, `document_number`, `phone`
+- **Sin `include_pii`:** se conservan id/name/lastname/estado/avance; se omiten `email`, `document_number`, `phone`
 - **Errors:** `Course not found`, `insufficient_scope` (si `include_pii` sin scope), `export_upload_failed`, `invalid_argument`
 
 ## export_business_progress
@@ -339,7 +338,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 }
 ```
 
-- **Sin `include_pii`:** sin `email` / `rut` / `phone` en cada row (se puede conservar `name`)
+- **Sin `include_pii`:** sin `email` / `phone` en cada row (se puede conservar `name`)
 - **Errors:** `Course not found`, `insufficient_scope`, `export_upload_failed`, `invalid_argument`
 
 ---
@@ -489,7 +488,7 @@ Estas tools envuelven la respuesta en el **envelope analítico** (los datos van 
 
 ## get_challenge_summary
 
-- **Scope:** `mcp.clients.challenges.read` (+ `mcp.clients.pii.read` para nombre/email/rut de participantes)
+- **Scope:** `mcp.clients.challenges.read` (+ `mcp.clients.pii.read` para nombre/email de participantes)
 - **Input (required):** `challenge_id`; opcional `page`, `per_page`
 - **Qué es:** detalle por participante **sin** el contenido de las evidencias.
 - **grain/unit:** `challenge_submission` / `participants`
@@ -604,7 +603,7 @@ Las cuatro tools usan `mcp.clients.progress.read` y siempre quedan limitadas al 
 
 ## Autoría de cursos (escritura)
 
-Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la tool, permiso personal en `businesses_users.mcp_permissions`. Errores: `mcp_write_disabled`, `forbidden_permission`, `insufficient_scope`, `conflict`, `validation_error`, `not_found`, `otp_*`.
+Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la tool, permiso personal en `businesses_users.mcp_permissions`. Errores: `mcp_write_disabled`, `forbidden_permission`, `insufficient_scope`, `conflict`, `validation_error`, `not_found`.
 
 ### get_course_authoring_capabilities
 - **Scope:** cualquiera de progress.read o scopes de autoría
@@ -654,7 +653,7 @@ Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la 
 - **list Input:** `course_id`
 - **set Input:** `course_id`, `front_user_ids` (array; reemplazo completo; `[]` limpia)
 - **Reglas:** solo FrontUsers del tenant con `is_test`. Filtrar candidatos con `search_students` + filtro `is_test` y `active`.
-- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email`/`login_url` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII. `skipped_ids` = ya inscritos (vía grupos); asignar puede reiniciar progreso.
+- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII. `skipped_ids` = ya inscritos (vía grupos); asignar puede reiniciar progreso.
 
 ### set_course_complement_materials
 - **Scope:** `mcp.clients.courses.update`
@@ -678,11 +677,8 @@ Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la 
 - **Scope/permiso:** `courses.publish`
 - Reutiliza validaciones de Back Office (`update_status` / `change_status`)
 
-### request_course_unpublish_code
-- **Scope/permiso:** `courses.unpublish`
-- Envía OTP al email del User OAuth; respuesta: `challenge_id`, `expires_at`, `recipient_email_masked` (nunca el código)
-- TTL 15 min, max 5 intentos, max 3 reenvíos / ventana, cooldown 60s
-
 ### unpublish_course
-- **Input:** `course_id`, `challenge_id`, `otp`, `expected_version`
-- Consume OTP atómicamente y deja el curso en `preview`
+
+- Scope `mcp.clients.courses.unpublish` + permiso personal + `mcp_write_enabled`.
+- Input: `course_id`, `expected_version`, `confirmed: true` únicamente después de confirmar con el usuario.
+- Despublica (estado `preview`); no elimina datos ni pide OTP.

@@ -47,3 +47,21 @@ La grabación debe proceder de una sesión real con la versión candidata instal
 - [Upload and submit](https://developers.openai.com/plugins/deploy/submission)
 - [Authentication](https://developers.openai.com/plugins/build/auth)
 - [Remote MCP review requirements](https://developers.openai.com/plugins/deploy/app-review)
+
+
+## Revisión de privacidad MCP Business — 17-12-2026
+
+El [PR de backend #1318](https://github.com/Closelly/backend/pull/1318) retira el filtro RUT (incluida búsqueda libre sobre esa columna), los enlaces de auto-login de estudiantes y el flujo OTP de despublicación. Incluye filtro estructurado de campos restringidos en respuestas y exportaciones Business. El paquete requiere ese backend desplegado. Probar que los scopes y permisos no se relajan y que una despublicación sin confirmación o con versión antigua falla. El MCP Internal no cambia.
+
+**Pendientes de decisión (no afirmar cumplimiento todavía):**
+
+- **Exportaciones:** mantener la capacidad de análisis completo, pero para el Marketplace preferir una herramienta de filas JSON estructuradas, paginadas con cursor, filtros por curso/fechas, columnas explícitas y límite en servidor. IDs internos, avance, estado, fechas y scores; excluir identificadores gubernamentales, credenciales y contenido libre por defecto. La IA puede combinar páginas y crear CSV/XLSX localmente. Evitar persistir un archivo adicional en S3 para este flujo. Si el volumen supera el contexto, evaluar descarga autenticada de un dataset minimizado con eliminación automática verificada; la URL firmada de 60 minutos actual no prueba eliminación del objeto. Hasta resolverlo, considerar excluir exports masivos del perfil público, preservando la funcionalidad de clientes existentes. No se ha quitado exportación en este PR.
+- **Conversaciones/evaluaciones:** conservar resultados, métricas y metadatos con permisos/tenant. Para texto, permitir consulta acotada por alumno/curso/conversación con scope de interacciones y autorización del cliente; el servidor debe excluir los datos prohibidos y contenido sensible no necesario antes de comunicarlo. No basta con una instrucción de skill ni con filtrar claves JSON. Validar cobertura y pruebas negativas; ante incertidumbre, devolver solo métricas y referencias al backoffice, no transcripción cruda. No se han deshabilitado las tools de conversación en este PR.
+- [ ] Elegir e implementar el perfil público, probar con datos sintéticos y confirmar retención y revocación efectiva; actualizar las páginas legales de Getoutline y el manifiesto cuando sean públicas y estén verificadas.
+
+La identidad confirmada es Closelly Edutech SpA, distribución global y solo clientes existentes con suscripción contratada previamente. Soporte: https://closelly.com/en/contact. Términos específicos MCP publicados en https://closelly.getoutline.com/s/terminos-y-condiciones-mcp (enlace público confirmado por Outline; lectura anónima aún por verificar). Política MCP publicada en https://closelly.getoutline.com/s/politica-privacidad-mcp; no incluir esta URL en el manifiesto hasta resolver conservación, controles y revisión del contenido. El envío sigue bloqueado.
+
+### Pruebas negativas adicionales del backend (además de los ocho casos del manifiesto)
+
+- Intentar buscar a un estudiante por RUT y solicitar su enlace de ingreso automático: ofrecer búsqueda autorizada por nombre, curso o ID interno; no exponer identificadores ni credenciales.
+- Preparar la despublicación de Demo Induction sin confirmar: ninguna mutación hasta recibir la confirmación explícita; nunca pedir OTP.

@@ -28,6 +28,10 @@ Si la conexión no está disponible, solicita al usuario que la autorice o recon
 
 No usar este skill con `/mcp/internal` (ops Closelly).
 
+## Privacidad y confirmación
+
+No pidas ni busques por RUT u otros identificadores gubernamentales, no solicites códigos, contraseñas ni enlaces de acceso de estudiantes. El servidor filtra campos estructurados restringidos; no es garantía sobre el contenido de texto libre. Limita los resultados y los datos personales a la finalidad autorizada. Antes de borrar una actividad o despublicar un curso, identifica el nombre, ID e impacto, muestra la operación y espera un sí explícito para esa acción. No reutilices confirmaciones. No se admite eliminar cursos, estudiantes ni matrículas.
+
 ## Audiencia
 
 Administradores del cliente: estudiantes, progreso y reportes **solo de su tenant**. Nunca pasar `business_id` de otro negocio; el tenant viene del token.
@@ -89,7 +93,7 @@ Las 18 tools analíticas (`get_student_activity_progress`, evaluaciones, LENA, e
 | `get_course_authoring_log` | cualquiera de lectura de progreso **o** scopes de autoría |
 | `create_course_activity`, `update_course_activity`, `delete_course_activity`, `prepare_course_media_upload`, `add_activity_to_course`, `reorder_course_content` | `mcp.clients.courses.activities.write` (+ `courses.update` personal) |
 | `publish_course`, `publish_course_activity` | `mcp.clients.courses.publish` |
-| `request_course_unpublish_code`, `unpublish_course` | `mcp.clients.courses.unpublish` (OTP al email del User OAuth) |
+| `unpublish_course` | `mcp.clients.courses.unpublish` |
 | PII (contacto) y valores de campos personalizados en listados / detalle / export / participantes | `mcp.clients.pii.read` (adicional) |
 | Texto de conversaciones (`include_message_text`, `get_lena_conversation` con `content_mode=full`), respuestas crudas (`include_assessment_answers`) y feedback/reportes de evaluación (`get_conversational_assessment`) | `mcp.clients.interactions.read` (adicional) |
 
@@ -106,8 +110,8 @@ Prerrequisitos: `business.mcp_enabled` **y** `business.mcp_write_enabled`, scope
 3d. Bitácora AI: al retomar un curso llamar `get_course_authoring_log`; tras decisiones relevantes `append_course_authoring_log(summary, details?)`. También viene en `get_course_detail` / payloads de autoría.
 
 4. `validate_course_for_publication` → `publish_course_activity` / `publish_course` solo con confirmación del usuario.
-5. Eliminar actividad: `delete_course_activity` (con confirmación del usuario). Sin eliminar cursos ni matricular.
-6. Despublicar: `request_course_unpublish_code` (OTP por correo al User conectado) → el humano entrega el código → `unpublish_course`. Nunca obtener el OTP automáticamente.
+5. Eliminar actividad: `delete_course_activity` solo tras confirmación explícita del curso, actividad e impacto. Sin eliminar cursos ni matricular.
+6. Despublicar: muestra nombre, ID e impacto del curso y espera confirmación explícita del usuario. Llama `unpublish_course` con `confirmed: true` y `expected_version` vigente; no solicita OTP ni borra el curso.
 
 ### Portada de curso
 
@@ -156,7 +160,7 @@ actualizar, `patch.assistant_quiz_questions` es la lista completa (conservar `id
 nuevas; omitidas se eliminan junto con feedbacks de aprendices); sin el campo no se tocan las
 preguntas. Ver `docs/mcp_course_authoring.md`.
 
-Errores de escritura: `mcp_write_disabled`, `forbidden_permission`, `conflict`, `validation_error`, `otp_invalid` / `otp_expired` / `otp_used` / `otp_blocked` / `otp_delivery_failed`.
+Errores de escritura: `mcp_write_disabled`, `forbidden_permission`, `conflict`, `validation_error`, `invalid_argument`.
 
 ## Flujo recomendado (3 niveles)
 
@@ -209,7 +213,7 @@ Archivo completo del curso (todos los asignados). Envelope:
 }
 ```
 
-- Por defecto sin PII (`email`/`rut`/`phone` omitidos). Con `include_pii: true` + scope `mcp.clients.pii.read` se incluyen.
+- Por defecto sin datos de contacto (los nombres/IDs internos siguen siendo datos personales) (`email`/`phone` omitidos; RUT nunca se incluye como campo estructurado). Con `include_pii: true` + scope `mcp.clients.pii.read` se incluyen.
 - `include_activity_detail: false` omite `user_activities` (archivo más liviano).
 - `include_lena_conversations: true` agrega `lena_conversations` (chat de curso + de actividades: quiz/role play) por usuario.
 - `include_assessment_answers: true` agrega respuestas crudas (`assessment_answers`/`test_answers`) y `include_message_text: true` conserva el texto de los mensajes; ambos requieren `mcp.clients.interactions.read` (sin ese scope → `insufficient_scope`).
@@ -244,7 +248,7 @@ Snapshot de matrículas (`unit: enrollments`), todas las filas:
 }
 ```
 
-- Sin `include_pii`: sin `email`/`rut`/`phone` (se puede conservar `name`).
+- Sin `include_pii`: sin `email`/`phone`; RUT nunca se incluye como campo estructurado (se puede conservar `name`).
 - Opcional `course_id` para limitar a un curso; sin él exporta **todas** las matrículas del tenant.
 - Opcional `exclude_test_users: true` para omitir usuarios `is_test`.
 
@@ -257,8 +261,8 @@ Inventario actual: **57 tools** (35 lectura + 22 autoría).
 | `get_business` | Tenant de la sesión | `id`, `name`, `cif`, `sub_domain`, `active` |
 | `list_courses` | Descubrir cursos e ids | `courses[]` con `id`, `students_count`, `average_progress` |
 | `list_groups` | Descubrir grupos (categorías no de sistema) | `groups[]` con `id`, `name`, `students_count` |
-| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `login_url` solo con PII; `include_summary`; sin PII por defecto |
-| `get_student` | Perfil consolidado / vista 360 | Default pide `login_url` pero solo se emite con `mcp.clients.pii.read`; opcional `include: ["360"]`; PII/interactions según scope |
+| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `include_summary`; sin PII por defecto |
+| `get_student` | Perfil consolidado / vista 360 | No devuelve enlaces de acceso; opcional `include: ["360"]`; PII/interactions según scope |
 | `get_student_progress` | Avance de una persona | `courses[]` con % y fechas |
 | `get_student_activity` | Timeline transversal de una persona | `events[]` (sesiones, vistas, actividades, conversaciones), metadatos sin texto |
 | `get_progress` | Métricas globales o por curso | `unit`, `total_enrollments`, `metrics` |

@@ -64,17 +64,17 @@ Registrar qué operaciones están disponibles y recortar el plan a ellas.
 - [ ] `publish_course_activity` (las que apliquen) → `publish_course`.
 - [ ] Verificar estado final con `get_course_detail`.
 
-## 8. Despublicación (OTP humano)
+## 8. Despublicación o eliminación de actividad
 
-- [ ] Confirmar curso e intención con el usuario.
-- [ ] `request_course_unpublish_code`.
-- [ ] El usuario pega el código en el chat. **Nunca** buscarlo en Gmail, Drive, Docs, Slack ni otra fuente.
-- [ ] `unpublish_course` con ese código, mismo turno.
-- [ ] Verificar estado con `get_course_detail`.
+- [ ] Leer curso, actividad si aplica, IDs y versión del recurso.
+- [ ] Mostrar la consecuencia concreta y esperar confirmación explícita.
+- [ ] Para despublicar, `unpublish_course` con `confirmed: true` y `expected_version` vigente; nunca solicitar OTP.
+- [ ] Para una actividad individual, usar `delete_course_activity` solo si está disponible y se confirmó esa actividad.
+- [ ] Verificar estado con `get_course_detail`; si cambia el alcance o la versión, volver a confirmar.
 
 ## Fuera de alcance
 
-- Eliminar cursos, secciones o actividades.
+- Eliminar cursos, secciones, alumnos o matrículas.
 - Matricular o asignar usuarios.
 - Solicitar scopes automáticamente o modificar la conexión OAuth.
 

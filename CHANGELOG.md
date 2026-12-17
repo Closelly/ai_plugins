@@ -2,6 +2,12 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.17.0
+
+- Alinea el skill Business con el backend propuesto: no buscar por RUT ni devolver enlaces de auto-login; filtra identificadores estructurados.
+- Sustituye el flujo OTP de despublicación por confirmación humana, versión y permisos; no modifica eliminación de datos personales interna. Requiere desplegar el PR de backend antes de instalar esta versión.
+- Documenta las decisiones pendientes sobre exportación y texto de conversaciones para Marketplace.
+
 ## 1.16.0
 
 - Configuración portable MCP Business (Streamable HTTP, OAuth DCR con endpoints explícitos) y cinco skills en un mismo paquete.

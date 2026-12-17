@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "closelly-ai-plugins",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Closelly skills and MCP Business for training analytics and course authoring.",
   "author": {
     "name": "Closelly Edutech SpA",
@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "Closelly MCP App",
         "shortDescription": "Learning management with AI",
-        "longDescription": "Connect your authorized Closelly business account to ChatGPT to explore training courses, student progress, enrollment metrics and reports. Design microlearning courses, learning activities and interactive resources with five included skills. Course authoring actions are available only when enabled for your organization and explicitly authorized through OAuth scopes and the relevant confirmations. Data access is limited to the connected business and granted permissions. Some media creation features depend on the host's available tools.",
+        "longDescription": "Connect your authorized Closelly business account to ChatGPT to explore training courses, student progress, enrollment metrics and reports. Design microlearning courses, learning activities and interactive resources with five included skills. Course authoring actions are available only when enabled for your organization and explicitly authorized through OAuth scopes and the relevant confirmations. Data access is limited to the connected business and granted permissions. Some media creation features depend on the host's available tools. An existing Closelly customer account with an active subscription purchased outside ChatGPT is required; the plugin does not support purchases or new subscriptions.",
         "developerName": "Closelly Edutech SpA",
         "category": "Productivity",
         "capabilities": [
@@ -41,7 +41,9 @@
         "brandColor": "#7C3AED",
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png",
-        "logoDark": "./assets/logo-dark.png"
+        "logoDark": "./assets/logo-dark.png",
+        "supportURL": "https://closelly.com/en/contact",
+        "termsOfServiceURL": "https://closelly.getoutline.com/s/terminos-y-condiciones-mcp"
       },
       "review": {
         "prompts": [
@@ -97,16 +99,19 @@
               "prompt": "Enroll every employee in Demo Induction now."
             }
           ]
-        }
+        },
+        "commerce": false,
+        "commerce_description": "For existing Closelly customers with an active subscription contracted outside ChatGPT. No purchases, payments, or upgrades within the plugin."
       },
       "publication": {
-        "release_notes": "Bundles all five Closelly skills and the existing MCP Business server through the portable Agent Plugins format; adds explicit OAuth DCR metadata, review cases, validation and a separate Marketplace ZIP.",
+        "release_notes": "Updates MCP Business and all bundled skills for restricted-data handling and human-confirmed unpublishing. Requires the corresponding backend deployment before Marketplace review.",
         "translations": {
           "es-ES": {
             "subtitle": "Gestión de formación con IA",
-            "description": "Conecta tu cuenta empresarial autorizada de Closelly a ChatGPT para consultar cursos, avance de estudiantes, métricas de matrículas y reportes. Diseña microcursos, actividades y recursos interactivos con los cinco skills incluidos. La autoría requiere habilitación, permisos OAuth y las confirmaciones correspondientes. El acceso se limita a la empresa conectada; algunas funciones multimedia dependen de las herramientas del asistente."
+            "description": "Conecta tu cuenta empresarial autorizada de Closelly a ChatGPT para consultar cursos, avance de estudiantes, métricas de matrículas y reportes. Diseña microcursos, actividades y recursos interactivos con los cinco skills incluidos. La autoría requiere habilitación, permisos OAuth y las confirmaciones correspondientes. El acceso se limita a la empresa conectada; algunas funciones multimedia dependen de las herramientas del asistente. Requiere una cuenta de cliente con suscripción vigente contratada fuera de ChatGPT; no permite compras ni nuevas suscripciones."
           }
-        }
+        },
+        "countries": []
       }
     },
     "com.closelly.mcp": {

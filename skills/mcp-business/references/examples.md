@@ -17,7 +17,7 @@
 | Mis grupos | `list_groups` | `{}` | categorías no de sistema + conteo |
 | Perfil completo de María (id 42) | `get_student` | `{ "student_id": 42 }` | grupos + sesiones; PII con scope |
 | Perfil del estudiante | `get_student` | `{ "student_id": 42 }` | sin enlaces de acceso |
-| Vista 360 de María | `get_student` | `{ "student_id": 42, "include": ["360"] }` | challenges, rooms, sence, devices |
+| Vista 360 de María | `get_student` | `{ "student_id": 42, "include": ["360"] }` | challenges, sence, devices |
 | ¿Cómo va María (id 42)? | `get_student_progress` | `{ "student_id": 42 }` | |
 | Qué hizo María en la app | `get_student_activity` | `{ "student_id": 42, "event_types": ["session", "conversation"] }` | timeline, metadatos sin texto |
 | % de completitud general | `get_progress` | `{}` | `unit=enrollments` |
@@ -25,10 +25,9 @@
 | Detalle del curso 15 | `get_course_detail` | `{ "course_id": 15 }` | tras `list_courses` |
 | Engagement por empresa esta semana | `get_reports_summary` | `{ "group_by": "company", "company_field": "Empresa", "from_date": "2026-08-05" }` | bloque `engagement` con señales |
 | Señales de intención por estudiante | `get_reports_summary` | `{ "group_by": "student", "exclude_test_users": true }` | el LLM arma el score |
-| Exportar avance del curso 15 | `export_course_progress` | `{ "course_id": 15 }` | descargar `.json` vía `download_url` (caduca 60 min); dataset completo sin filtros |
+| Exportar avance del curso 15 | `export_course_progress` | `{ "course_id": 15 }` | descargar `.json` vía `download_url` (caduca 60 min); todas las filas del alcance, columnas permitidas |
 | Export sin detalle de actividades | `export_course_progress` | `{ "course_id": 15, "include_activity_detail": false }` | JSON más liviano |
-| Export con conversaciones LENA | `export_course_progress` | `{ "course_id": 15, "include_lena_conversations": true, "include_message_text": true }` | texto requiere `mcp.clients.interactions.read` |
-| Export con email | `export_course_progress` | `{ "course_id": 15, "include_pii": true }` | requiere scope PII |
+| Export con conteo de conversaciones | `export_course_progress` | `{ "course_id": 15, "include_lena_conversations": true }` | solo conteos; sin texto |
 | Exportar todo el avance | `export_business_progress` | `{}` | descargar `.json` con todas las matrículas; enlace 60 min |
 | Export sin usuarios de prueba | `export_business_progress` | `{ "exclude_test_users": true }` | omite `is_test` |
 
@@ -37,9 +36,9 @@
 | Pregunta | Tool | Argumentos | Notas |
 |----------|------|------------|-------|
 | Detalle de actividades de María (id 42) | `get_student_activity_progress` | `{ "student_id": 42 }` | intentos, score y puntos por actividad |
-| ¿Cómo le fue en el role play de la actividad 210? | `get_conversational_assessment` | `{ "student_id": 42, "activity_id": 210 }` | feedback/reporte requieren `interactions.read` |
+| ¿Cómo le fue en el role play de la actividad 210? | `get_conversational_assessment` | `{ "student_id": 42, "activity_id": 210 }` | basic por defecto; analytic/detailed requieren scope y filtro |
 | Conversaciones LENA por WhatsApp | `search_lena_conversations` | `{ "channel": "whatsapp" }` | metadata, sin transcripción |
-| Ver la conversación 555 completa | `get_lena_conversation` | `{ "conversation_id": 555, "content_mode": "full" }` | `full` requiere `interactions.read` |
+| Consultar mensajes filtrados de conversación 555 | `get_lena_conversation` | `{ "conversation_id": 555, "access_level": "detailed", "page": 1 }` | scope + filtro aprobado; hasta 20 mensajes/página |
 | Métricas de LENA este mes | `get_lena_metrics` | `{ "from_date": "2026-08-01" }` | usuarios, turnos, sentimiento, outcome |
 | ¿Qué encuestas tengo? | `list_surveys` | `{}` | participación por encuesta |
 | Resultados de la encuesta 30 | `get_survey_summary` | `{ "survey_id": 30 }` | preguntas + `response_rate` (sin respuestas abiertas) |

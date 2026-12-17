@@ -4,9 +4,9 @@ El versionado sigue [Semantic Versioning](https://semver.org/).
 
 ## 1.17.0
 
-- Alinea el skill Business con el backend propuesto: no buscar por RUT ni devolver enlaces de auto-login; filtra identificadores estructurados.
+- Alinea el skill Business con el backend propuesto: no buscar por identificadores gubernamentales ni devolver enlaces de auto-login; filtra identificadores estructurados.
 - Sustituye el flujo OTP de despublicación por confirmación humana, versión y permisos; no modifica eliminación de datos personales interna. Requiere desplegar el PR de backend antes de instalar esta versión.
-- Documenta las decisiones pendientes sobre exportación y texto de conversaciones para Marketplace.
+- Implementa el contrato de exportación Business v2 (métricas minimizadas, descarga temporal privada) y los niveles basic, analytic y detailed de interacciones; requiere backend y configuración de privacidad desplegados.
 
 ## 1.16.0
 

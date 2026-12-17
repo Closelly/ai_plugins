@@ -22,7 +22,7 @@ Si la conexión no está disponible, solicita al usuario que la autorice o recon
 3. Si el User tiene varios businesses con `mcp_enabled`, elegir uno; si tiene uno, se selecciona solo.
 4. Reconexión (ChatGPT/Claude/etc.): siempre pide login de nuevo; no reutiliza la sesión OAuth previa, para poder cambiar de cuenta o de empresa.
 5. Prerrequisito: `business.mcp_enabled = true`.
-6. Scopes base: `mcp.clients.students.read`, `mcp.clients.progress.read`, `mcp.clients.reports.read`, `mcp.clients.export`, opcional `mcp.clients.pii.read` (contacto + valores de campos personalizados) y `mcp.clients.interactions.read` (texto de conversaciones / respuestas crudas de evaluaciones).
+6. Scopes base: `mcp.clients.students.read`, `mcp.clients.progress.read`, `mcp.clients.reports.read`, `mcp.clients.export`, opcional `mcp.clients.pii.read` (contacto + valores de campos personalizados) y `mcp.clients.interactions.read` (niveles de texto filtrado).
 7. Scopes analíticos por dominio (uno por familia de tools): `mcp.clients.activities.read`, `mcp.clients.assessments.read`, `mcp.clients.lena.conversations.read`, `mcp.clients.lena.metrics.read`, `mcp.clients.surveys.read`, `mcp.clients.challenges.read`, `mcp.clients.campaigns.read`, `mcp.clients.gamification.read`, `mcp.clients.news.read`, `mcp.clients.communications.read`, `mcp.clients.analytics.read`.
 8. Scopes de autoría (opcionales, no en el conector base): `mcp.clients.courses.create`, `mcp.clients.courses.update`, `mcp.clients.courses.activities.write`, `mcp.clients.courses.publish`, `mcp.clients.courses.unpublish`. Además requieren `mcp_write_enabled` y permisos personales por User–business.
 
@@ -30,7 +30,7 @@ No usar este skill con `/mcp/internal` (ops Closelly).
 
 ## Privacidad y confirmación
 
-No pidas ni busques por RUT u otros identificadores gubernamentales, no solicites códigos, contraseñas ni enlaces de acceso de estudiantes. El servidor filtra campos estructurados restringidos; no es garantía sobre el contenido de texto libre. Limita los resultados y los datos personales a la finalidad autorizada. Antes de borrar una actividad o despublicar un curso, identifica el nombre, ID e impacto, muestra la operación y espera un sí explícito para esa acción. No reutilices confirmaciones. No se admite eliminar cursos, estudiantes ni matrículas.
+No solicites identificadores gubernamentales; usa el ID técnico interno, no solicites códigos, contraseñas ni enlaces de acceso de estudiantes. El servidor filtra campos estructurados restringidos; no es garantía sobre el contenido de texto libre. Limita los resultados y los datos personales a la finalidad autorizada. Antes de borrar una actividad o despublicar un curso, identifica el nombre, ID e impacto, muestra la operación y espera un sí explícito para esa acción. No reutilices confirmaciones. No se admite eliminar cursos, estudiantes ni matrículas.
 
 ## Audiencia
 
@@ -94,8 +94,8 @@ Las 18 tools analíticas (`get_student_activity_progress`, evaluaciones, LENA, e
 | `create_course_activity`, `update_course_activity`, `delete_course_activity`, `prepare_course_media_upload`, `add_activity_to_course`, `reorder_course_content` | `mcp.clients.courses.activities.write` (+ `courses.update` personal) |
 | `publish_course`, `publish_course_activity` | `mcp.clients.courses.publish` |
 | `unpublish_course` | `mcp.clients.courses.unpublish` |
-| PII (contacto) y valores de campos personalizados en listados / detalle / export / participantes | `mcp.clients.pii.read` (adicional) |
-| Texto de conversaciones (`include_message_text`, `get_lena_conversation` con `content_mode=full`), respuestas crudas (`include_assessment_answers`) y feedback/reportes de evaluación (`get_conversational_assessment`) | `mcp.clients.interactions.read` (adicional) |
+| PII (contacto) y valores de campos personalizados en consultas individuales / participantes autorizados | `mcp.clients.pii.read` (adicional) |
+| Niveles `analytic` / `detailed` de evaluaciones y conversaciones | `mcp.clients.interactions.read` (adicional, con filtro aprobado) |
 
 ## Autoría de cursos (escritura)
 
@@ -174,83 +174,27 @@ Nunca pedir un `course_id` al usuario si puedes obtenerlo con `list_courses`.
 
 ## Exportaciones (archivo .json descargable)
 
-Las tools de export **no** devuelven el dataset en el chat. Generan un **archivo `.json`** en S3 con **todos los datos completos** (sin filtros ni paginación) para análisis posteriores. La respuesta MCP solo trae metadatos de descarga.
+Las tools `export_course_progress` y `export_business_progress` generan un archivo JSON **versión 2** con todas las matrículas del alcance solicitado y columnas permitidas. No hace falta filtrar el resultado en el skill; el backend construye una proyección tipada antes de escribirlo.
 
-| Campo de respuesta | Significado |
-|--------------------|-------------|
-| `file_name` | Nombre del `.json` |
-| `download_url` | URL firmada GET para descargar el archivo |
-| `expires_at` / `expires_in_seconds` | Caducidad del enlace (**60 min** / `3600`) |
-| `format` | Siempre `json` |
-| `rows` | Cantidad de filas/usuarios en el archivo |
+- Campos permitidos: IDs técnicos (estudiante, curso y actividad), estados, progreso, puntuaciones, puntos, intentos, duración, fechas y conteos. El ID técnico permite relacionar los datos con consultas individuales autorizadas.
+- No incluye nombres, contactos, identificadores gubernamentales, campos personalizados, certificados, enlaces de acceso, credenciales, respuestas crudas, evidencias ni texto de conversaciones.
+- `export_course_progress(course_id, include_activity_detail?, include_lena_conversations?, exclude_test_users?)`: detalle de métricas de actividad y conteo de conversaciones opcional. No admite exportar mensajes o respuestas crudas.
+- `export_business_progress(course_id?, exclude_test_users?)`: todas las matrículas del tenant o un curso autorizado.
+- Respuesta: `download_url`, `expires_at`, `expires_in_seconds`, `rows`, `format`, `schema_version`. Archivo: `{schema_version: 2, business_id, course_id, as_of, unit: "enrollments", rows: [...], total}`.
+- La descarga es una URL GET firmada de hasta 60 minutos, que quien la posee puede usar durante su vigencia. No publicarla ni compartirla fuera de la tarea autorizada. El servidor requiere un bucket privado aprobado, cifrado, limpieza programada y lifecycle de respaldo. Si no está disponible, informar el error; no usar otro almacenamiento ni un enlace inventado.
+- Descargar el JSON para análisis programático si el host permite hacerlo, y generar informes/CSV/XLSX únicamente para el usuario autorizado. No copiar el JSON completo en la conversación.
 
-**Uso obligatorio del LLM/cliente:** llamar la tool → descargar `download_url` → analizar el `.json`. Si el enlace expiró, volver a llamar la tool.
+## Conversaciones y evaluaciones: acceso por niveles
 
-### `export_course_progress` — estructura del `.json`
+`search_lena_conversations` lista solo métricas y metadatos básicos. Usa `get_lena_conversation(conversation_id, access_level, page?, per_page?)` o `get_conversational_assessment(student_id, activity_id, access_level)`.
 
-Archivo completo del curso (todos los asignados). Envelope:
+| Nivel | Datos | Permiso |
+|---|---|---|
+| `basic` (default) | IDs técnicos, conteos, estados y puntuaciones | Scope de la herramienta |
+| `analytic` | Resúmenes/feedback filtrados de una interacción concreta | Scope de herramienta + `mcp.clients.interactions.read` + filtro aprobado |
+| `detailed` | Mensajes filtrados (hasta 20 por página) o preguntas/feedback de evaluación filtrados | Mismos permisos, solicitud explícita y filtro aprobado |
 
-```json
-{
-  "course_id": 15,
-  "business_id": 106,
-  "as_of": "2026-08-12T15:00:00Z",
-  "include_activity_detail": true,
-  "include_pii": false,
-  "export": {
-    "course": { "id": 15, "name": "...", "sections": [{ "activities": [] }] },
-    "users": [
-      {
-        "id": 1,
-        "name": "...",
-        "lastname": "...",
-        "course_status": "completed",
-        "progress_percent": 100.0,
-        "user_activities": [{ "activity_id": 10, "status": "completed", "grade": 90.0 }]
-      }
-    ]
-  }
-}
-```
-
-- Por defecto sin datos de contacto (los nombres/IDs internos siguen siendo datos personales) (`email`/`phone` omitidos; RUT nunca se incluye como campo estructurado). Con `include_pii: true` + scope `mcp.clients.pii.read` se incluyen.
-- `include_activity_detail: false` omite `user_activities` (archivo más liviano).
-- `include_lena_conversations: true` agrega `lena_conversations` (chat de curso + de actividades: quiz/role play) por usuario.
-- `include_assessment_answers: true` agrega respuestas crudas (`assessment_answers`/`test_answers`) y `include_message_text: true` conserva el texto de los mensajes; ambos requieren `mcp.clients.interactions.read` (sin ese scope → `insufficient_scope`).
-- `exclude_test_users: true` omite usuarios `is_test`.
-
-### `export_business_progress` — estructura del `.json`
-
-Snapshot de matrículas (`unit: enrollments`), todas las filas:
-
-```json
-{
-  "business_id": 106,
-  "as_of": "2026-08-12T15:00:00Z",
-  "unit": "enrollments",
-  "total": 500,
-  "include_pii": false,
-  "rows": [
-    {
-      "student_id": 1,
-      "course_id": 15,
-      "course_name": "...",
-      "status": "initiated",
-      "progress_percent": 40.0,
-      "assignment_date": "...",
-      "initiated_date": "...",
-      "completed_date": null,
-      "last_activity_at": "...",
-      "active": true,
-      "name": "..."
-    }
-  ]
-}
-```
-
-- Sin `include_pii`: sin `email`/`phone`; RUT nunca se incluye como campo estructurado (se puede conservar `name`).
-- Opcional `course_id` para limitar a un curso; sin él exporta **todas** las matrículas del tenant.
-- Opcional `exclude_test_users: true` para omitir usuarios `is_test`.
+Nunca busques transcripciones por vías alternativas (perfil 360, exportaciones, otro MCP). Si `privacy_status` indica `filter_unavailable` o `summary_unavailable`, usa solo los datos básicos devueltos e informa que el texto no está disponible. No intentes reconstruir datos ocultos. El filtrado reduce riesgo, no convierte datos en anónimos ni garantiza detección de toda información sensible.
 
 ## Tools (resumen)
 
@@ -261,7 +205,7 @@ Inventario actual: **57 tools** (35 lectura + 22 autoría).
 | `get_business` | Tenant de la sesión | `id`, `name`, `cif`, `sub_domain`, `active` |
 | `list_courses` | Descubrir cursos e ids | `courses[]` con `id`, `students_count`, `average_progress` |
 | `list_groups` | Descubrir grupos (categorías no de sistema) | `groups[]` con `id`, `name`, `students_count` |
-| `search_students` | Listar / buscar FrontUsers | filtros `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `include_summary`; sin PII por defecto |
+| `search_students` | Listar / buscar FrontUsers | filtros `student_id`, `query`, `active`, `course_id`, `progress_status`, `group_id`, `is_test`, `front_user_type`, `last_activity_from/to`, `custom_field`; `include_summary`; sin PII por defecto |
 | `get_student` | Perfil consolidado / vista 360 | No devuelve enlaces de acceso; opcional `include: ["360"]`; PII/interactions según scope |
 | `get_student_progress` | Avance de una persona | `courses[]` con % y fechas |
 | `get_student_activity` | Timeline transversal de una persona | `events[]` (sesiones, vistas, actividades, conversaciones), metadatos sin texto |
@@ -281,9 +225,9 @@ Inventario actual: **57 tools** (35 lectura + 22 autoría).
 | Tool | Uso | Respuesta clave (`result`) |
 |------|-----|-----------------|
 | `get_student_activity_progress` | Detalle por actividad de un estudiante | `activities[]` con estado, intentos, score, puntos, fechas |
-| `get_conversational_assessment` | Resultado de quiz asistido o role play | `criteria`/`scenario`, `score_percentage`; feedback/reporte con `interactions.read` |
+| `get_conversational_assessment` | Resultado de evaluación | métricas; feedback/preguntas filtrados en niveles superiores |
 | `search_lena_conversations` | Buscar conversaciones LENA (sin transcripción) | `conversations[]` con turnos, sentimiento, outcome |
-| `get_lena_conversation` | Detalle de una conversación LENA | insights; `messages[]` solo con `content_mode=full` + `interactions.read` |
+| `get_lena_conversation` | Detalle de una conversación LENA | `access_level`, mensajes filtrados y paginados solo en detailed |
 | `get_lena_metrics` | Métricas agregadas de LENA | usuarios únicos, conversaciones, turnos, `by_surface`/`by_channel`/`by_sentiment`/`by_outcome` |
 | `list_surveys` | Encuestas del business + participación | `surveys[]` con `assigned`, `started`, `completed` |
 | `get_survey_summary` | Definición y participación de una encuesta | `questions[]`, `response_rate` (sin respuestas abiertas individuales) |
@@ -307,5 +251,5 @@ Ejemplos: [examples.md](examples.md).
 - Business es **single-tenant**; Internal ve toda la plataforma.
 - Las 4 tools SENCE existen en ambos MCP. Business infiere el tenant desde OAuth; Internal permite `business_id` explícito.
 - `get_course_detail` existe en ambos, pero Business rechaza cursos de otro business (`Course not found`).
-- Export Business: `export_course_progress` / `export_business_progress` → `.json` en S3 + `download_url` (60 min). `export_course_progress` puede incluir chats LENA (`include_lena_conversations`); el texto de los mensajes y las respuestas crudas de evaluaciones requieren `mcp.clients.interactions.read`. Internal: `export_course_progress` / `export_business_progress` → mismo patrón S3; PII e interacciones incluidas sin scopes extra (ops).
+- Business: export v2 de métricas minimizadas y enlace temporal. Internal conserva su flujo y contrato propio.
 - Sin `json_config` administrativo.

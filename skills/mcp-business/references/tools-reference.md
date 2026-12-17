@@ -12,7 +12,6 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 {
   "id": 106,
   "name": "Demo",
-  "cif": "76.XXX.XXX-X",
   "formal_name_business": "...",
   "sub_domain": "demo",
   "active": true,
@@ -64,7 +63,7 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 ## search_students
 
 - **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para PII y valores de campos personalizados)
-- **Input:** `page`, `per_page`, `query`, `email`, `rut`, `active`, `course_id`, `progress_status`, `min_progress`, `max_progress`, `group_id`, `is_test`, `front_user_type`, `last_activity_from`, `last_activity_to` (ISO8601), `custom_field` + `custom_field_value`, `include_summary`
+- **Input:** `page`, `per_page`, `student_id` (ID técnico de Closelly), `query`, `email`, `active`, `course_id`, `progress_status`, `min_progress`, `max_progress`, `group_id`, `is_test`, `front_user_type`, `last_activity_from`, `last_activity_to` (ISO8601), `custom_field` + `custom_field_value`, `include_summary`
 - **Success sin PII:**
 
 ```json
@@ -75,16 +74,16 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 }
 ```
 
-- **Success con PII:** mismos campos + `name`, `email`, `rut`
+- **Success con PII:** mismos campos + `name`, `email`
 - **Con `include_summary: true`:** cada item agrega `front_user_type`, `is_test`, `last_connection`, `count_connections`, `usage_time_seconds`, `device`, `language`, `groups[]`; `custom_fields[]` solo con PII.
 - `progress_status`: `completed` | `in_progress` | `not_started`
-- `custom_field` acepta nombre o título del campo; filtra por igualdad exacta de `custom_field_value`.
+- `custom_field` acepta nombre o título de un campo permitido; filtra por igualdad exacta de `custom_field_value`. No buscar por identificadores gubernamentales; usar el ID técnico interno.
 
 ## get_student
 
-- **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para contacto y `custom_fields`; + `mcp.clients.interactions.read` para texto de `rooms`)
+- **Scope:** `mcp.clients.students.read` (+ `mcp.clients.pii.read` para contacto y `custom_fields`)
 - **Input (required):** `student_id`; opcional `include`
-- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `rooms`, `sence`, `devices`, `login_url`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary, login_url). `login_url` solo se emite con `mcp.clients.pii.read`.
+- **`include`:** `profile`, `contact`, `custom_fields`, `groups`, `sessions_summary`, `progress_summary`, `learning_summary`, `challenges`, `sence`, `devices`. Atajos: `360` / `all` (todas las secciones). Default: secciones núcleo (profile, custom_fields, groups, sessions_summary, progress_summary). No se devuelven enlaces de acceso.
 - **Success (núcleo):**
 
 ```json
@@ -106,9 +105,9 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 }
 ```
 
-- **Con `include: ["360"]`:** además `contact`, `learning_summary` (cursos/medallas), `challenges` (`resume` + `items`), `rooms` (Lena), `sence` (usuario + implementaciones/declaraciones), `devices` (summary + items), `login_url`.
-- **Con PII:** `profile` agrega `name`, `lastname`, `email`, `rut`, `phone`; se incluye `custom_fields[]` / `contact`.
-- **Sin `interactions.read`:** mensajes de `rooms` vienen redactados (`message: "[redacted]"`).
+- **Con `include: ["360"]`:** además `contact`, `learning_summary` (cursos/medallas), `challenges` (`resume` + `items`) (Lena), `sence` (usuario + implementaciones/declaraciones), `devices` (summary + items).
+- **Con PII:** `profile` agrega `name`, `lastname`, `email`, `phone`; se incluye `custom_fields[]` / `contact`.
+- Las conversaciones se consultan mediante sus tools dedicadas, no en el perfil 360.
 - **Errors:** `{ "error": "Student not found" }`
 
 ## get_student_activity
@@ -243,127 +242,15 @@ JSON en `content[0].text`. Tenant fijado por la sesión OAuth.
 
 ## export_course_progress
 
-- **Scope:** `mcp.clients.export` (+ `mcp.clients.pii.read` si `include_pii: true`)
-- **Qué es:** genera un **archivo `.json` descargable** con el avance **completo** del curso (todos los asignados, **sin filtros ni paginación**) para análisis posteriores. La tool **no** incrusta el dataset en el chat.
-- **Input (required):** `course_id`
-- **Input (opcional):**
-  - `format` — solo `json` (archivo `.json`)
-  - `include_activity_detail` — `true`|`false` (default `true`; incluye `user_activities`)
-  - `include_lena_conversations` — `true`|`false` (default `false`; agrega `lena_conversations` por usuario: chat de curso y de actividades quiz/role play)
-  - `include_assessment_answers` — `true`|`false` (default `false`; respuestas crudas; requiere `mcp.clients.interactions.read`)
-  - `include_message_text` — `true`|`false` (default `false`; conserva el texto de los mensajes; requiere `mcp.clients.interactions.read`)
-  - `exclude_test_users` — `true`|`false` (default `false`; omite usuarios `is_test`)
-  - `include_pii` — `true`|`false` (default `false`; email/rut/phone; requiere scope PII)
-- **Success (metadatos de descarga):**
-
-```json
-{
-  "course_id": 1075,
-  "business_id": 106,
-  "file_name": "clientes-felices-progreso.json",
-  "download_url": "https://s3-sa-east-1.amazonaws.com/closelly-prod/...?X-Amz-...",
-  "expires_at": "2026-08-11T22:00:00Z",
-  "expires_in_seconds": 3600,
-  "format": "json",
-  "rows": 128,
-  "include_activity_detail": true,
-  "include_pii": false
-}
-```
-
-- **TTL:** el `download_url` caduca a los **60 minutos**. Si expiró, volver a llamar la tool.
-- **Uso:** descargar `download_url` y analizar el `.json` (no resumir inventando datos sin descargar).
-- **Estructura del archivo `.json`:**
-
-```json
-{
-  "course_id": 1075,
-  "business_id": 106,
-  "as_of": "2026-08-11T21:00:00Z",
-  "include_activity_detail": true,
-  "include_pii": false,
-  "export": {
-    "course": { "id": 1075, "name": "...", "sections": [{ "id": 1, "activities": [] }] },
-    "users": [
-      {
-        "id": 1,
-        "name": "...",
-        "lastname": "...",
-        "course_status": "completed",
-        "progress_percent": 100.0,
-        "completed_activities": 10,
-        "total_activities": 10,
-        "user_activities": [
-          { "activity_id": 10, "activity_title": "...", "status": "completed", "grade": 90.0 }
-        ]
-      }
-    ]
-  }
-}
-```
-
-- **Sin `include_pii`:** se conservan id/name/lastname/estado/avance; se omiten `email`, `rut`, `document_number`, `phone`
-- **Errors:** `Course not found`, `insufficient_scope` (si `include_pii` sin scope), `export_upload_failed`, `invalid_argument`
+- Scope: `mcp.clients.export`; input `course_id`, opcional `format: "json"`, `include_activity_detail`, `include_lena_conversations` (solo conteo), `exclude_test_users`.
+- Retorna metadatos de descarga JSON v2; todos los registros autorizados, únicamente campos tipados de aprendizaje.
+- No acepta incluir contacto, respuestas crudas, mensajes, archivos ni evidencias. IDs técnicos, estados, progreso, scores, fechas y métricas. Archivo con `rows[]`, `total`, `business_id`, `course_id`, `schema_version: 2`.
+- URL firmada hasta una hora. El acceso depende de poseer la URL; bucket privado, limpieza programada y ciclo de vida de respaldo. No compartir el enlace fuera de la tarea.
 
 ## export_business_progress
 
-- **Scope:** `mcp.clients.export` (+ `mcp.clients.pii.read` si `include_pii: true`)
-- **Qué es:** genera un **archivo `.json` descargable** con el avance **completo** de matrículas del tenant (**todas** las filas, sin paginación; opcional `course_id`) para análisis posteriores. No incrusta el dataset en el chat.
-- **Input:** opcional `course_id`, `format` (`json`), `exclude_test_users` (default `false`), `include_pii` (default `false`)
-- **Success (metadatos):** `file_name`, `download_url`, `expires_at`, `expires_in_seconds` (**3600 = 60 min**), `format`, `rows`, `business_id`, `course_id`, `include_pii`
-- **TTL:** el `download_url` caduca a los **60 minutos**.
-- **Estructura del archivo `.json`:**
-
-```json
-{
-  "business_id": 106,
-  "as_of": "2026-08-11T21:00:00Z",
-  "unit": "enrollments",
-  "total": 500,
-  "include_pii": false,
-  "rows": [
-    {
-      "student_id": 1,
-      "course_id": 15,
-      "course_name": "...",
-      "status": "initiated",
-      "progress_percent": 40.0,
-      "assignment_date": "...",
-      "initiated_date": "...",
-      "completed_date": null,
-      "last_activity_at": "...",
-      "active": true,
-      "name": "..."
-    }
-  ]
-}
-```
-
-- **Sin `include_pii`:** sin `email` / `rut` / `phone` en cada row (se puede conservar `name`)
-- **Errors:** `Course not found`, `insufficient_scope`, `export_upload_failed`, `invalid_argument`
-
----
-
-# Tools analíticas expandidas
-
-Estas tools envuelven la respuesta en el **envelope analítico** (los datos van en `result`):
-
-```json
-{
-  "schema_version": 1,
-  "business_id": 106,
-  "as_of": "2026-08-13T18:00:00Z",
-  "from_date": null,
-  "to_date": null,
-  "grain": "...",
-  "unit": "...",
-  "definitions": {},
-  "data_quality": { "status": "ready", "freshness_at": "2026-08-13T18:00:00Z", "warnings": [] },
-  "result": { }
-}
-```
-
-`data_quality.status` = `partial` cuando hay `warnings`. Los ejemplos siguientes muestran solo el contenido de `result`.
+- Scope: `mcp.clients.export`; input opcional `course_id`, `format`, `exclude_test_users`.
+- JSON v2 de todas las matrículas del alcance autorizado; mismas restricciones y metadatos que export_course_progress.
 
 ## get_student_activity_progress
 
@@ -403,59 +290,19 @@ Estas tools envuelven la respuesta en el **envelope analítico** (los datos van 
 
 ## get_conversational_assessment
 
-- **Scope:** `mcp.clients.assessments.read` (+ `mcp.clients.interactions.read` para `question`, `feedback`, `evaluation` completa y `final_report`)
-- **Input (required):** `student_id`, `activity_id`
-- **Qué es:** resultado de un quiz asistido (`ContentAssistantQuiz`) o role play (`ContentRolePlay`).
-- **grain/unit:** `activity_attempt` / `assessment_attempt`
-- **`result` (assistant_quiz):** `assessment_type: "assistant_quiz"`, `status`, `score_percentage`, `points_earned`, `approved_with`, `criteria[]` (`question_id`, `question_index`, `score`; `question`/`feedback` solo con `interactions.read`).
-- **`result` (role_play):** `assessment_type: "role_play"`, `scenario` (`general_objective`, `user_role`, `lena_role`, `difficulty`, `evaluation_criteria`), `evaluation` (`score` + `breakdown`; detalle completo solo con `interactions.read`).
-- **Con `interactions.read`:** además `final_report`.
-- **Errors:** `Student not found`, `Activity not found`, `Activity is not a conversational assessment`, `Assessment attempt not found`
+- Scope `mcp.clients.assessments.read`; requerido `student_id`, `activity_id`; opcional `access_level: basic | analytic | detailed` (default basic).
+- Basic: métricas y puntuaciones de criterios. Analytic: feedback y reporte textual filtrados. Detailed: preguntas y feedback filtrados de un intento concreto; consultar conversación asociada por su ID si está autorizada.
+- Analytic/detailed requieren `mcp.clients.interactions.read` y filtro aprobado/configurado. Si `privacy_status` indica filtro no disponible, el resultado baja a basic. No devolver ayuda basada en texto oculto.
 
 ## search_lena_conversations
 
-- **Scope:** `mcp.clients.lena.conversations.read`
-- **Input:** opcional `student_id`, `course_id`, `activity_id`, `surface`, `channel`, `from_date`, `to_date`, `page`, `per_page`
-- **Qué es:** busca conversaciones LENA por filtros. **No** devuelve transcripción.
-- **surface:** `dashboard`, `assistant_quiz`, `role_play`, `learning_activity`, `course`, … · **channel:** `app_web` | `whatsapp`
-- **grain/unit:** `conversation` / `conversations`
-- **`result`:**
-
-```json
-{
-  "pagination": { "page": 1, "per_page": 50, "total": 3 },
-  "conversations": [
-    {
-      "conversation_id": 555,
-      "student_id": 42,
-      "surface": "role_play",
-      "channel": "app_web",
-      "module_type": "Activity",
-      "module_id": 210,
-      "started_at": "...",
-      "ended_at": "...",
-      "message_count": 14,
-      "student_turns": 7,
-      "lena_turns": 7,
-      "summary": "...",
-      "conversation_type": "...",
-      "conversation_depth": "...",
-      "sentiment": "positive",
-      "outcome": "...",
-      "has_audio": false,
-      "has_files": false
-    }
-  ]
-}
-```
+- Scope `mcp.clients.lena.conversations.read`. Filtros: `student_id`, `course_id`, `activity_id`, `surface`, `channel`, `from_date`, `to_date`, `page`, `per_page`.
+- Solo listado básico: IDs técnicos, superficie, canal, fechas y conteos; no resumen ni texto.
 
 ## get_lena_conversation
 
-- **Scope:** `mcp.clients.lena.conversations.read` (+ `mcp.clients.interactions.read` para `content_mode=full`)
-- **Input (required):** `conversation_id`; opcional `content_mode` (`none` | `summary` | `full`, default `summary`)
-- **grain/unit:** `conversation` / `conversation`
-- **`result`:** insights de la conversación (`summary`, `conversation_type`, `conversation_depth`, `sentiment`, `outcome`). Con `content_mode=full` agrega `messages[]` (`role`, `timestamp`, `text`, `intent`, `sentiment`, `score`, …).
-- **Errors:** `Conversation not found`; `insufficient_scope` si `content_mode=full` sin `mcp.clients.interactions.read`
+- Scope `mcp.clients.lena.conversations.read`. Input `conversation_id`, `access_level: basic | analytic | detailed` (default basic), `page`, `per_page` (máximo 20 para mensajes).
+- Basic: métricas; analytic: resumen filtrado; detailed: mensajes filtrados y paginados. Los dos niveles de texto requieren también `mcp.clients.interactions.read` y configuración aprobada. Si el filtro falla, devuelve basic con `privacy_status: filter_unavailable` y sin texto. No obtener texto por otro medio.
 
 ## get_lena_metrics
 
@@ -489,7 +336,7 @@ Estas tools envuelven la respuesta en el **envelope analítico** (los datos van 
 
 ## get_challenge_summary
 
-- **Scope:** `mcp.clients.challenges.read` (+ `mcp.clients.pii.read` para nombre/email/rut de participantes)
+- **Scope:** `mcp.clients.challenges.read` (+ `mcp.clients.pii.read` para nombre/email de participantes)
 - **Input (required):** `challenge_id`; opcional `page`, `per_page`
 - **Qué es:** detalle por participante **sin** el contenido de las evidencias.
 - **grain/unit:** `challenge_submission` / `participants`
@@ -599,12 +446,12 @@ Las cuatro tools usan `mcp.clients.progress.read` y siempre quedan limitadas al 
 - **Input required:** `implementation_id`
 - **Input opcional:** `status`, `enabled`, `include_pii`, `page`, `per_page`.
 - Sin `include_pii`: devuelve IDs técnicos (`sence_user_id`, `front_user_id`) y estado DJ.
-- `include_pii: true` requiere además `mcp.clients.pii.read`; agrega nombre, email y UID/RUT.
+- `include_pii: true` requiere además `mcp.clients.pii.read`; agrega nombre, email y UID/identificadores gubernamentales.
 - No devuelve `doc_declaration_url`.
 
 ## Autoría de cursos (escritura)
 
-Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la tool, permiso personal en `businesses_users.mcp_permissions`. Errores: `mcp_write_disabled`, `forbidden_permission`, `insufficient_scope`, `conflict`, `validation_error`, `not_found`, `otp_*`.
+Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la tool, permiso personal en `businesses_users.mcp_permissions`. Errores: `mcp_write_disabled`, `forbidden_permission`, `insufficient_scope`, `conflict`, `validation_error`, `not_found`.
 
 ### get_course_authoring_capabilities
 - **Scope:** cualquiera de progress.read o scopes de autoría
@@ -654,7 +501,7 @@ Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la 
 - **list Input:** `course_id`
 - **set Input:** `course_id`, `front_user_ids` (array; reemplazo completo; `[]` limpia)
 - **Reglas:** solo FrontUsers del tenant con `is_test`. Filtrar candidatos con `search_students` + filtro `is_test` y `active`.
-- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email`/`login_url` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII. `skipped_ids` = ya inscritos (vía grupos); asignar puede reiniciar progreso.
+- **Output:** `test_users[]` con `id`/`name`/`is_test`. `email` solo con `mcp.clients.pii.read`. En `course_payload` siempre sin PII. `skipped_ids` = ya inscritos (vía grupos); asignar puede reiniciar progreso.
 
 ### set_course_complement_materials
 - **Scope:** `mcp.clients.courses.update`
@@ -678,11 +525,8 @@ Prerrequisitos comunes: `mcp_enabled` + `mcp_write_enabled`, scopes OAuth de la 
 - **Scope/permiso:** `courses.publish`
 - Reutiliza validaciones de Back Office (`update_status` / `change_status`)
 
-### request_course_unpublish_code
-- **Scope/permiso:** `courses.unpublish`
-- Envía OTP al email del User OAuth; respuesta: `challenge_id`, `expires_at`, `recipient_email_masked` (nunca el código)
-- TTL 15 min, max 5 intentos, max 3 reenvíos / ventana, cooldown 60s
-
 ### unpublish_course
-- **Input:** `course_id`, `challenge_id`, `otp`, `expected_version`
-- Consume OTP atómicamente y deja el curso en `preview`
+
+- Scope `mcp.clients.courses.unpublish` + permiso personal + `mcp_write_enabled`.
+- Input: `course_id`, `expected_version`, `confirmed: true` únicamente después de confirmar con el usuario.
+- Despublica (estado `preview`); no elimina datos ni pide OTP.

@@ -8,7 +8,7 @@ Este repositorio es la fuente única de **Closelly MCP App** (`closelly-ai-plugi
 | --- | --- |
 | Nombre visible | Closelly MCP App |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.16.0` |
+| Versión | `1.17.0` |
 | Comandos | `/closelly`, `/LENA` |
 | MCP Business | `https://auth.closelly.com/mcp/business` (OAuth, skill `mcp-business`) |
 

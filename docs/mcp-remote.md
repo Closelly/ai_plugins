@@ -7,11 +7,11 @@ Este plugin documenta y conecta el **MCP Business** de Closelly.
 | Archivo | Host | Estado |
 | --- | --- |
 | `.mcp.json` | Claude Code | Publicado. OAuth al primer uso de tools. |
-| `mcp.json` vía `mcpServers` en `.codex-plugin/plugin.json` | ChatGPT / Codex | Publicado (1.9.0+). `streamable-http` + OAuth DCR. |
+| `mcp.json` en la raíz (Agent Plugins) | ChatGPT / Codex | Publicado (1.9.0+). `streamable-http` + OAuth DCR. |
 | `config/mcp.business.json` | Documentación portable | Publicado. Alineado a `mcp.json`. |
 | `skills/mcp-business/agents/openai.yaml` | ChatGPT / Codex UI | Publicado. Incluye `dependencies.tools`. |
 | `commands/closelly.md`, `commands/LENA.md` | `/closelly`, `/LENA` | Publicado. |
-| `.app.json` + `"apps"` | ChatGPT App directory mapping | **Opcional** (`connector_…`). |
+| `.app.json` + `"apps"` | Binding generado por el portal / privado | No incluir en el ZIP público. |
 | Claude.ai / Cowork custom connector | Claude.ai | Siempre **manual** (Settings → URL). |
 
 `extensions.com.closelly.mcp.remote.enabled` es `true` (bundle ChatGPT/Codex activo).
@@ -36,11 +36,11 @@ La plantilla copiable está también en `config/mcp.remote.example.json`. No cop
 
 1. Instala este plugin (skills + MCP bundle).
 2. **Claude Code:** `.mcp.json` en la raíz; completa OAuth al usar una tool.
-3. **ChatGPT / Codex:** el plugin declara `mcpServers`; completa OAuth DCR al conectar `closelly-business`.
+3. **ChatGPT / Codex:** el plugin portable incorpora `mcp.json`; completa OAuth DCR al conectar `closelly-business`.
 4. **Claude.ai / Cowork:** Settings → custom connector → URL Business (manual).
 5. Usa `/closelly` o `/LENA`. Playbook: `skills/mcp-business/SKILL.md`.
 
-Cuando exista un `connector_…` de ChatGPT Directory, se puede añadir `.app.json` + `"apps"` como mapping adicional sin quitar el bundle `mcpServers`.
+El ZIP público se genera sin bindings privados; el portal crea el mapping al configurar el MCP. Ver [preparación de Marketplace](chatgpt-marketplace.md).
 
 ## Scopes opcionales de autoría de cursos
 

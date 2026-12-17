@@ -6,7 +6,7 @@ Fuente única, versionada y portable de **Closelly MCP App** para **ChatGPT/Code
 | --- | --- |
 | Nombre visible | Closelly MCP App |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.12.0` |
+| Versión | `1.16.0` |
 | Comandos | `/closelly`, `/LENA` |
 | Skills | `skills/mcp-business` (consulta), `skills/create-courses` (autoría MCP), `skills/instructional-design` (diseño pedagógico), `skills/closelly-interactive` (ZIP HTML), `skills/create-activities` (recursos y formatos) |
 | Config | `plugin.json`, `mcp.json` (ChatGPT/Codex), `.mcp.json` (Claude Code), `config/*.json` |
@@ -42,8 +42,8 @@ Closelly MCP App da contexto sobre el MCP de clientes:
 - Config portable: `config/mcp.business.json`
 - Claude Code: `.mcp.json` en la raíz (OAuth al primer uso de tools)
 - ChatGPT UI: `skills/mcp-business/agents/openai.yaml` (nombre Closelly MCP App)
-- ChatGPT/Codex MCP: `mcpServers` → `mcp.json` portable (`streamable-http` + OAuth DCR)
-- ChatGPT App (`.app.json` / `connector_…`): opcional, no requerido para el bundle
+- ChatGPT/Codex MCP: `mcp.json` portable en la raíz (`streamable-http` + OAuth DCR), descubierto junto con los skills
+- ZIP público: no incluye `.app.json`; el portal registra la integración MCP desde `mcp.json`.
 - Playbook: `skills/mcp-business/SKILL.md`
 - Autoría de cursos: `skills/create-courses/SKILL.md` (ver sección siguiente)
 - Diseño instruccional: `skills/instructional-design/SKILL.md`
@@ -77,6 +77,10 @@ Crea un ZIP HTML para **Interactivo Closelly**, con una única orientación fija
 Guía para producir archivos y preparar actividades, con [formatos por tipo](skills/create-activities/references/activity-formats.md): tarjetas PNG/SVG, video, MP3, documentos, preguntas, evidencias e interactivos. Distingue requisitos del producto de recomendaciones de diseño.
 
 Los videos educativos se producen con **Remotion**, usando paleta/diseño del usuario, voz en off generada por el mismo agente con la capacidad de audio disponible y subtítulos sincronizados. Incluye una selección investigada de plantillas y estilos oficiales con métricas de adopción fechadas. La persistencia MCP continúa en `create-courses`.
+
+## Marketplace público de ChatGPT
+
+Instalación única: el ZIP incluye los cinco skills y el MCP Business. Solo requiere autorización OAuth del usuario; no instalar un connector aparte. Consulta [preparación de envío](docs/chatgpt-marketplace.md) para generar y validar el ZIP específico y completar los requisitos pendientes. El ZIP general de release no es el de envío público.
 
 ## Release
 

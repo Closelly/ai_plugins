@@ -42,24 +42,12 @@ El workflow de release (desde plugin.json, sin tag manual) publica: `closelly-ai
 
 ## MCP Business (bundle Codex / ChatGPT)
 
-Al instalar el plugin, ChatGPT/Codex deben cargar el MCP Business porque:
+El formato Agent Plugins descubre `skills/` y `mcp.json` junto a `plugin.json`. El server `closelly-business` usa Streamable HTTP y OAuth con registro dinámico (DCR). El usuario instala un solo plugin y autoriza su cuenta Closelly cuando el host lo solicite; no necesita añadir un connector separado. El tenant sale del token y requiere `business.mcp_enabled = true`. La configuración de compatibilidad `.mcp.json` permanece para clientes antiguos.
 
-1. Root `plugin.json` declara **`extensions.com.openai.mcpServers": "./.mcp.json"`** (obligatorio: si solo existe `interface` en `extensions.com.openai`, ese objeto **reemplaza** todo el overlay `.codex-plugin/plugin.json` y se pierde el MCP).
-2. `.codex-plugin/plugin.json` también declara `"mcpServers": "./.mcp.json"` (fallback si no hay overlay inline).
-3. `.mcp.json` usa el shape de plugins oficiales OpenAI: `"type": "http"`, `url`, `oauth_resource` + OAuth DCR.
+### Directorio público
 
-Flujo:
+Usa el [ZIP de Marketplace](chatgpt-marketplace.md), no el ZIP general de release. El portal convierte la declaración MCP en una integración; no se debe incluir un binding `.app.json` en el ZIP de autor. Completa OAuth y verifica los cinco skills y las tools descubiertas en una sesión de prueba.
 
-1. Instala o **reinstala** `closelly-ai-plugins` (tras 1.10.0).
-2. Con `policy.authentication: ON_INSTALL`, el host debe pedir OAuth del connector `closelly-business`.
-3. Usa `/closelly` o `/LENA`.
+### Iconos
 
-Requisitos: `business.mcp_enabled = true`. El tenant sale del token.
-
-### Icono del plugin
-
-`interface.logo` / `composerIcon` apuntan a PNG cuadrados coloridos en `assets/` (`logo.png` 512×512, `icon.png` 256×256). Un `logo.png` blanco o no cuadrado deja el avatar del marketplace en blanco.
-
-### `.app.json` (opcional, directory App)
-
-Los plugins del directorio público de OpenAI suelen mapear un `asdk_app_…` / `connector_…` en `.app.json`. Eso solo aplica si ya registraste el MCP una vez en ChatGPT (Plugins → Add custom MCP) y obtuviste el ID técnico. **No** es necesario para que el bundle `mcpServers` conecte el MCP en un marketplace de repo; sí puede hacer aparecer una fila “App” aparte en el directory oficial.
+Los PNG de `assets/logo.png` (512×512), `assets/logo-dark.png` y `assets/icon.png` (256×256) son los activos de la ficha.

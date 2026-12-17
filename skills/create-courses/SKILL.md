@@ -4,7 +4,7 @@ description: Playbook de Closelly MCP App para crear, editar, validar y publicar
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.12.0"
+  plugin_version: "1.16.0"
   plugin_display_name: Closelly MCP App
   mcp_server: closelly-business
   mcp_url: https://auth.closelly.com/mcp/business

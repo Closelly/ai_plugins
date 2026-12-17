@@ -43,6 +43,7 @@
     "logo": "./assets/logo.png",
     "logoDark": "./assets/logo-dark.png",
     "supportURL": "https://closelly.com/en/contact",
-    "termsOfServiceURL": "https://closelly.getoutline.com/s/terminos-y-condiciones-mcp"
+    "termsOfServiceURL": "https://closelly.getoutline.com/s/terminos-y-condiciones-mcp",
+    "privacyPolicyURL": "https://closelly.getoutline.com/s/politica-privacidad-mcp"
   }
 }

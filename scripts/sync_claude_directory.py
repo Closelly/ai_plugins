@@ -57,10 +57,29 @@ def adapt(relative, text):
             "Los [ejemplos incluidos](references/examples.md) aplican la misma estructura: `assets/examples/ia-tradicional-vs-generativa/` es horizontal (1600×900) y `assets/examples/example-two/` es vertical (900×1600). Sus archivos se copian sin modificaciones del backend. Puedes usar también la base autocontenida anterior.",
             "Usa la base autocontenida de arriba. Este paquete del directorio no incluye los archivos de ejemplo del repositorio.",
         )
+        text = text.replace(
+            "- Rutas relativas: `styles.css`, `app.js`, `audio/`, `images/`, `fonts/`.\n"
+            "- Extensiones permitidas: `.html`, `.htm`, `.css`, `.js`, `.mjs`, `.json`, `.map`, `.txt`, `.vtt`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.ico`, `.woff`, `.woff2`, `.ttf`, `.otf`, `.mp3`, `.wav`, `.ogg`, `.m4a`, `.mp4`, `.webm`, `.pdf`.\n",
+            "- Rutas relativas: hoja de estilos, script, y carpetas de audio, imágenes y fuentes.\n"
+            "- Tipos permitidos: HTML, CSS, JavaScript, JSON, mapas, texto, subtítulos, SVG, PNG, JPEG, GIF, WebP, icono, fuentes web, audio, video y PDF.\n",
+        )
+        text = text.replace(
+            "Si el paquete trae fuentes, van en `fonts/`.",
+            "Si el paquete trae fuentes, van en la carpeta de fuentes.",
+        )
     if relative == "skills/create-activities/references/remotion-options.md":
         text = text.replace(
             " La instalación documentada de los skills es `npx skills add remotion-dev/skills`; usa el flujo de instalación del host cuando corresponda y no confundas documentar una opción con que ya esté instalada.",
             " Usa el flujo de instalación del host cuando corresponda y no confundas documentar una opción con que ya esté instalada.",
+        )
+    if relative == "skills/create-activities/references/activity-formats.md":
+        text = text.replace(
+            "acepta `.png` y `.svg`",
+            "acepta PNG y SVG",
+        )
+        text = text.replace(
+            "Numerar los archivos para conservar el orden, por ejemplo `tarjeta-01.png`.",
+            "Numerar los archivos para conservar el orden, por ejemplo tarjeta-01.",
         )
     return text
 

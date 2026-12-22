@@ -31,11 +31,11 @@ Referencia comprobada el **11 de noviembre de 2026** contra el schema de autorí
 
 ## Tarjetas de contenido: medidas y archivos
 
-**Comprobado en el editor:** acepta `.png` y `.svg` y muestra **600×400** como referencia de imagen. La subida directa no comprueba dimensiones de píxeles. El mismo componente conserva un modal de recorte 4:3, así que no hay evidencia para declarar una proporción única obligatoria en todas las rutas.
+**Comprobado en el editor:** acepta PNG y SVG y muestra **600×400** como referencia de imagen. La subida directa no comprueba dimensiones de píxeles. El mismo componente conserva un modal de recorte 4:3, así que no hay evidencia para declarar una proporción única obligatoria en todas las rutas.
 
 **Recomendación de producción:** si el usuario no aporta una plantilla, partir de 600×400 px (3:2), o 1200×800 px para mayor resolución conservando la proporción. Mantener el mismo formato en toda la secuencia y comprobar el preview móvil del editor concreto antes de finalizar. Si hay una plantilla del cliente o un recorte activo diferente, trabajar con ese formato y validarlo en esa vista.
 
-- Una idea principal por tarjeta; imágenes y texto legibles sin ampliar. Numerar los archivos para conservar el orden, por ejemplo `tarjeta-01.png`.
+- Una idea principal por tarjeta; imágenes y texto legibles sin ampliar. Numerar los archivos para conservar el orden, por ejemplo tarjeta-01.
 - Exportar PNG para una tarjeta compuesta, o SVG autocontenido con tipografía resuelta y recursos incluidos.
 - La referencia pedagógica de hasta diez tarjetas por set es una recomendación de carga cognitiva, no un límite de archivos confirmado en el backend.
 - No convertir centímetros a píxeles sin elegir resolución; el antiguo consejo de 20×10 cm describía un diseño pedagógico y no el contrato del editor de tarjetas.

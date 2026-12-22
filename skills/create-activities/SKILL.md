@@ -4,7 +4,7 @@ description: "Crea actividades de Closelly y sus recursos finales a partir de un
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.18.2"
+  plugin_version: "1.18.3"
   plugin_display_name: Closelly Plugin
 ---
 

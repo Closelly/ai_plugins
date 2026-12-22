@@ -13,12 +13,12 @@ Un archivo `.zip` con `index.html` en la raíz. Si todo el paquete está dentro 
 
 ## Archivos
 
-- Rutas relativas: `styles.css`, `app.js`, `audio/`, `images/`, `fonts/`.
-- Extensiones permitidas: `.html`, `.htm`, `.css`, `.js`, `.mjs`, `.json`, `.map`, `.txt`, `.vtt`, `.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.ico`, `.woff`, `.woff2`, `.ttf`, `.otf`, `.mp3`, `.wav`, `.ogg`, `.m4a`, `.mp4`, `.webm`, `.pdf`.
+- Rutas relativas: hoja de estilos, script, y carpetas de audio, imágenes y fuentes.
+- Tipos permitidos: HTML, CSS, JavaScript, JSON, mapas, texto, subtítulos, SVG, PNG, JPEG, GIF, WebP, icono, fuentes web, audio, video y PDF.
 - Sin `..`, sin enlaces simbólicos y sin ejecutables.
 - Límites: 40 MB comprimido, 150 MB descomprimido, 400 archivos.
 - No pongas tokens, correos ni credenciales.
-- No cargues scripts remotos. Una hoja de estilos `https`, por ejemplo Google Fonts, sí es válida. Si el paquete trae fuentes, van en `fonts/`.
+- No cargues scripts remotos. Una hoja de estilos `https`, por ejemplo Google Fonts, sí es válida. Si el paquete trae fuentes, van en la carpeta de fuentes.
 
 ## Dónde se ve
 

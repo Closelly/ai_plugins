@@ -6,7 +6,7 @@ Fuente única, versionada y portable de **Closelly Plugin** para **ChatGPT/Codex
 | --- | --- |
 | Nombre visible | Closelly Plugin |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.17.1` |
+| Versión | `1.18.0` |
 | Comandos | `/closelly`, `/LENA` |
 | Skills | `skills/mcp-business` (consulta), `skills/create-courses` (autoría MCP), `skills/instructional-design` (diseño pedagógico), `skills/closelly-interactive` (ZIP HTML), `skills/create-activities` (recursos y formatos) |
 | Config | `plugin.json`, `mcp.json` (ChatGPT/Codex), `.mcp.json` (Claude Code), `config/*.json` |

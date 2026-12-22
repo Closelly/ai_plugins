@@ -2,7 +2,7 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
-## 1.17.1
+## 1.18.0
 
 - Nombre visible del plugin: **Closelly Plugin** en Claude Marketplace y en ChatGPT/Codex.
 - La clave del connector MCP pasa de `closelly-business` a `closelly-mcp` en `mcp.json`, `.mcp.json`, skills y el validador del paquete. La URL y OAuth siguen en `https://auth.closelly.com/mcp/business`.

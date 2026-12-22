@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "closelly-ai-plugins",
-  "version": "1.17.1",
+  "version": "1.18.0",
   "description": "Closelly skills and MCP Business for training analytics and course authoring.",
   "author": {
     "name": "Closelly Edutech SpA",

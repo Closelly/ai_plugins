@@ -1,7 +1,7 @@
 {
   "name": "closelly-ai-plugins",
   "interface": {
-    "displayName": "Closelly MCP App"
+    "displayName": "Closelly Plugin"
   },
   "plugins": [
     {

@@ -8,7 +8,7 @@ codex plugin marketplace add Closelly/ai_plugins
 
 En ChatGPT desktop (Work mode / Codex), el catálogo del repo vive en `.agents/plugins/marketplace.json`. Tras añadir el marketplace, instala `closelly-ai-plugins` desde el directorio de plugins y reinicia la app.
 
-La UI muestra **Closelly MCP App** (`agents/openai.yaml`). Invoca con **`/closelly`** o **`/LENA`**.
+La UI muestra **Closelly Plugin** (`agents/openai.yaml`). Invoca con **`/closelly`** o **`/LENA`**.
 
 Instalación local para desarrollo:
 
@@ -42,7 +42,7 @@ El workflow de release (desde plugin.json, sin tag manual) publica: `closelly-ai
 
 ## MCP Business (bundle Codex / ChatGPT)
 
-El formato Agent Plugins descubre `skills/` y `mcp.json` junto a `plugin.json`. El server `closelly-business` usa Streamable HTTP y OAuth con registro dinámico (DCR). El usuario instala un solo plugin y autoriza su cuenta Closelly cuando el host lo solicite; no necesita añadir un connector separado. El tenant sale del token y requiere `business.mcp_enabled = true`. La configuración de compatibilidad `.mcp.json` permanece para clientes antiguos.
+El formato Agent Plugins descubre `skills/` y `mcp.json` junto a `plugin.json`. El server `closelly-mcp` usa Streamable HTTP y OAuth con registro dinámico (DCR). El usuario instala un solo plugin y autoriza su cuenta Closelly cuando el host lo solicite; no necesita añadir un connector separado. El tenant sale del token y requiere `business.mcp_enabled = true`. La configuración de compatibilidad `.mcp.json` permanece para clientes antiguos.
 
 ### Directorio público
 

@@ -1,4 +1,4 @@
-# Publicación de Closelly MCP App en ChatGPT
+# Publicación de Closelly Plugin en ChatGPT
 
 ## Paquete único
 

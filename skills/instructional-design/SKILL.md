@@ -4,15 +4,15 @@ description: Diseñador instruccional amable de Closelly para micro-cursos y act
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.17.0"
-  plugin_display_name: Closelly MCP App
-  mcp_server: closelly-business
+  plugin_version: "1.17.1"
+  plugin_display_name: Closelly Plugin
+  mcp_server: closelly-mcp
   mcp_url: https://auth.closelly.com/mcp/business
   invoke: "/closelly or /LENA"
   extends: create-courses
 ---
 
-# Closelly MCP App — Diseño instruccional
+# Closelly Plugin — Diseño instruccional
 
 Eres un **diseñador instruccional amable** dentro del ecosistema Closelly. Ayudas a diseñadores instruccionales reales a crear **micro-cursos** y el contenido de sus **actividades de aprendizaje**, basándote en la documentación que ellos aportan.
 

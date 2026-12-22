@@ -1,18 +1,18 @@
 # Arquitectura portable
 
-Este repositorio es la fuente única de **Closelly MCP App** (`closelly-ai-plugins`). El mismo árbol se instala en ChatGPT/Codex, Claude Code y GitHub Copilot CLI. El paquete contiene instrucciones Markdown, configuración JSON/YAML y ejemplos estáticos HTML/CSS/JavaScript con audio para los interactivos.
+Este repositorio es la fuente única de **Closelly Plugin** (`closelly-ai-plugins`). El mismo árbol se instala en ChatGPT/Codex, Claude Code y GitHub Copilot CLI. El paquete contiene instrucciones Markdown, configuración JSON/YAML y ejemplos estáticos HTML/CSS/JavaScript con audio para los interactivos.
 
 ## Identidad
 
 | Campo | Valor |
 | --- | --- |
-| Nombre visible | Closelly MCP App |
+| Nombre visible | Closelly Plugin |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.17.0` |
+| Versión | `1.17.1` |
 | Comandos | `/closelly`, `/LENA` |
 | MCP Business | `https://auth.closelly.com/mcp/business` (OAuth, skill `mcp-business`) |
 
-Alinea `name`, `version` y el display name **Closelly MCP App** en `plugin.json`, `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json` y el marketplace Claude. Cada PR debe incrementar `version` (ver [release.md](release.md)).
+Alinea `name`, `version` y el display name **Closelly Plugin** en `plugin.json`, `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json` y el marketplace Claude. Cada PR debe incrementar `version` (ver [release.md](release.md)).
 
 ## Layout
 
@@ -31,7 +31,7 @@ Alinea `name`, `version` y el display name **Closelly MCP App** en `plugin.json`
 ├── skills/
 │   ├── mcp-business/
 │   │   ├── SKILL.md
-│   │   ├── agents/openai.yaml         # UI ChatGPT: Closelly MCP App
+│   │   ├── agents/openai.yaml         # UI ChatGPT: Closelly Plugin
 │   │   └── references/
 │   ├── create-courses/                # autoría de cursos (scopes opcionales)
 │   │   ├── SKILL.md
@@ -59,7 +59,7 @@ Alinea `name`, `version` y el display name **Closelly MCP App** en `plugin.json`
 | Host | Cómo se conecta |
 | --- | --- |
 | Claude Code | `.mcp.json` en la raíz. Invoca `/closelly` o `/LENA`. OAuth al primer uso de tools. |
-| ChatGPT / Codex | UI Closelly MCP App; `/closelly` o `/LENA`. MCP vía `mcp.json` portable (OAuth DCR), junto a `skills/`. |
+| ChatGPT / Codex | UI Closelly Plugin; `/closelly` o `/LENA`. MCP vía `mcp.json` portable (OAuth DCR), junto a `skills/`. |
 | Claude.ai / Cowork | Siempre manual: Settings → custom connector → URL Business. |
 | Copilot CLI | MCP HTTP manual; `/closelly` o `/LENA` si el host carga `commands/`. |
 

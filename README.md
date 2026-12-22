@@ -1,12 +1,12 @@
-# Closelly MCP App
+# Closelly Plugin
 
-Fuente única, versionada y portable de **Closelly MCP App** para **ChatGPT/Codex**, **Claude Code** y **GitHub Copilot CLI**.
+Fuente única, versionada y portable de **Closelly Plugin** para **ChatGPT/Codex**, **Claude Code** y **GitHub Copilot CLI**.
 
 | Campo | Valor |
 | --- | --- |
-| Nombre visible | Closelly MCP App |
+| Nombre visible | Closelly Plugin |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.17.0` |
+| Versión | `1.17.1` |
 | Comandos | `/closelly`, `/LENA` |
 | Skills | `skills/mcp-business` (consulta), `skills/create-courses` (autoría MCP), `skills/instructional-design` (diseño pedagógico), `skills/closelly-interactive` (ZIP HTML), `skills/create-activities` (recursos y formatos) |
 | Config | `plugin.json`, `mcp.json` (ChatGPT/Codex), `.mcp.json` (Claude Code), `config/*.json` |
@@ -34,14 +34,14 @@ Guías: [ChatGPT/Codex](docs/chatgpt-codex.md), [Claude Code](docs/claude-code.m
 
 ## MCP Business
 
-Closelly MCP App da contexto sobre el MCP de clientes:
+Closelly Plugin da contexto sobre el MCP de clientes:
 
 - URL: `https://auth.closelly.com/mcp/business`
 - Auth: OAuth de User (email + password)
 - Comandos: `/closelly`, `/LENA` (`commands/`)
 - Config portable: `config/mcp.business.json`
 - Claude Code: `.mcp.json` en la raíz (OAuth al primer uso de tools)
-- ChatGPT UI: `skills/mcp-business/agents/openai.yaml` (nombre Closelly MCP App)
+- ChatGPT UI: `skills/mcp-business/agents/openai.yaml` (nombre Closelly Plugin)
 - ChatGPT/Codex MCP: `mcp.json` portable en la raíz (`streamable-http` + OAuth DCR), descubierto junto con los skills
 - ZIP público: no incluye `.app.json`; el portal registra la integración MCP desde `mcp.json`.
 - Playbook: `skills/mcp-business/SKILL.md`

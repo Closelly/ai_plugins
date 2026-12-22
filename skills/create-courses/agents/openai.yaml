@@ -1,5 +1,5 @@
 interface:
-  display_name: "Closelly MCP App — Crear cursos"
+  display_name: "Closelly Plugin — Crear cursos"
   short_description: "Crea, valida y publica cursos en Closelly"
   brand_color: "#7C3AED"
   default_prompt: "Usa /closelly o /LENA para crear o editar un curso en Closelly. Primero descubre las capacidades y el schema reales de autoría."
@@ -10,7 +10,7 @@ policy:
 dependencies:
   tools:
     - type: "mcp"
-      value: "closelly-business"
+      value: "closelly-mcp"
       description: "Closelly MCP Business (autoría de cursos; scopes de escritura opcionales con consentimiento explícito)"
       transport: "streamable_http"
       url: "https://auth.closelly.com/mcp/business"

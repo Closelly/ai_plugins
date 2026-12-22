@@ -1,8 +1,8 @@
 {
   "name": "closelly-ai-plugins",
-  "displayName": "Closelly MCP App",
-  "version": "1.17.0",
-  "description": "Closelly MCP App. Invoca con /closelly o /LENA.",
+  "displayName": "Closelly Plugin",
+  "version": "1.17.1",
+  "description": "Closelly Plugin. Invoca con /closelly o /LENA.",
   "author": {
     "name": "Closelly Edutech SpA",
     "url": "https://closelly.com"

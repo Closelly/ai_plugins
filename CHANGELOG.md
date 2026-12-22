@@ -2,6 +2,11 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.18.1
+
+- Quita `icon` de `.claude-plugin/plugin.json`. El sync de marketplaces de Claude lo marca como clave desconocida y lo descarta.
+- Deja el logo de la ficha de Claude en `.claude-plugin/icon.png`, la ruta que el directorio busca cuando el manifest no declara `icon`.
+
 ## 1.18.0
 
 - Nombre visible del plugin: **Closelly Plugin** en Claude Marketplace y en ChatGPT/Codex.

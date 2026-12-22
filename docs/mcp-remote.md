@@ -20,7 +20,7 @@ Este plugin documenta y conecta el **MCP Business** de Closelly.
 
 | Campo | Valor |
 | --- | --- |
-| Nombre | `closelly-business` |
+| Nombre | `closelly-mcp` |
 | URL | `https://auth.closelly.com/mcp/business` |
 | Auth | OAuth 2.0 (User email + password) |
 | Login | `https://auth.closelly.com/oauth/login` |
@@ -36,7 +36,7 @@ La plantilla copiable está también en `config/mcp.remote.example.json`. No cop
 
 1. Instala este plugin (skills + MCP bundle).
 2. **Claude Code:** `.mcp.json` en la raíz; completa OAuth al usar una tool.
-3. **ChatGPT / Codex:** el plugin portable incorpora `mcp.json`; completa OAuth DCR al conectar `closelly-business`.
+3. **ChatGPT / Codex:** el plugin portable incorpora `mcp.json`; completa OAuth DCR al conectar `closelly-mcp`.
 4. **Claude.ai / Cowork:** Settings → custom connector → URL Business (manual).
 5. Usa `/closelly` o `/LENA`. Playbook: `skills/mcp-business/SKILL.md`.
 

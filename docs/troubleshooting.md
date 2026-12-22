@@ -3,7 +3,7 @@
 ## El plugin no aparece
 
 - Repo: `Closelly/ai_plugins`.
-- ChatGPT/Codex: `.agents/plugins/marketplace.json`, `.codex-plugin/plugin.json`, `commands/` y `skills/mcp-business/agents/openai.yaml` (nombre Closelly MCP App).
+- ChatGPT/Codex: `.agents/plugins/marketplace.json`, `.codex-plugin/plugin.json`, `commands/` y `skills/mcp-business/agents/openai.yaml` (nombre Closelly Plugin).
 - Claude Code: `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json`, `commands/` (`/closelly`, `/LENA`) y `.mcp.json`.
 - Copilot CLI: `plugin.json` en la raíz.
 
@@ -19,7 +19,7 @@ Desde **1.10.0**:
 
 ## MCP en Claude Code no pide OAuth
 
-Debe existir `.mcp.json` en la raíz con `mcpServers.closelly-business.url` = `https://auth.closelly.com/mcp/business`. Reinstala el plugin y usa una tool; el consentimiento OAuth ocurre al primer uso.
+Debe existir `.mcp.json` en la raíz con `mcpServers.closelly-mcp.url` = `https://auth.closelly.com/mcp/business`. Reinstala el plugin y usa una tool; el consentimiento OAuth ocurre al primer uso.
 
 ## ChatGPT no conecta el MCP (solo carga Skills)
 

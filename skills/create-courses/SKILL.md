@@ -1,20 +1,20 @@
 ---
 name: create-courses
-description: Playbook de Closelly MCP App para crear, editar, validar y publicar cursos con el connector /mcp/business. Descubre capacidades y schemas reales antes de escribir. Requiere scopes de autoría opcionales (consentimiento explícito). Invoca con /closelly o /LENA.
+description: Playbook de Closelly Plugin para crear, editar, validar y publicar cursos con el connector /mcp/business. Descubre capacidades y schemas reales antes de escribir. Requiere scopes de autoría opcionales (consentimiento explícito). Invoca con /closelly o /LENA.
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.17.0"
-  plugin_display_name: Closelly MCP App
-  mcp_server: closelly-business
+  plugin_version: "1.18.0"
+  plugin_display_name: Closelly Plugin
+  mcp_server: closelly-mcp
   mcp_url: https://auth.closelly.com/mcp/business
   invoke: "/closelly or /LENA"
   extends: mcp-business
 ---
 
-# Closelly MCP App — Crear cursos
+# Closelly Plugin — Crear cursos
 
-Playbook de **autoría de cursos** sobre el mismo connector de `mcp-business` (`closelly-business`, `https://auth.closelly.com/mcp/business`). Comandos: **`/closelly`** o **`/LENA`**. Solo opera sobre el business de la sesión OAuth. No uses `/mcp/internal`.
+Playbook de **autoría de cursos** sobre el mismo connector de `mcp-business` (`closelly-mcp`, `https://auth.closelly.com/mcp/business`). Comandos: **`/closelly`** o **`/LENA`**. Solo opera sobre el business de la sesión OAuth. No uses `/mcp/internal`.
 
 Este skill **extiende** [`../mcp-business/SKILL.md`](../mcp-business/SKILL.md): connector, OAuth, contrato de respuesta y tools de lectura (`get_business`, `list_courses`, `get_course_detail`, ...) se describen allí y no se repiten.
 

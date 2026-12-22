@@ -9,7 +9,7 @@ Instrucciones para usar el MCP de empresa (cliente). Solo el business de la sesi
 
 ## Distribución
 
-- ChatGPT/Codex: instala **Closelly MCP App** como un solo plugin. El host descubre `skills/` y `mcp.json` en la raíz. Autoriza Closelly Business mediante OAuth; no necesitas instalar otro skill ni añadir otro connector manualmente.
+- ChatGPT/Codex: instala **Closelly Plugin** como un solo plugin. El host descubre `skills/` y `mcp.json` en la raíz. Autoriza Closelly Business mediante OAuth; no necesitas instalar otro skill ni añadir otro connector manualmente.
 - Claude Code: instala desde el marketplace del repositorio; la configuración de compatibilidad es `.mcp.json`.
 - Otros hosts sin soporte de bundles: usa la distribución independiente del skill y conecta el MCP manualmente.
 

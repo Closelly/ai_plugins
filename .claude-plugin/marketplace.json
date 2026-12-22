@@ -5,16 +5,16 @@
     "url": "https://closelly.com"
   },
   "metadata": {
-    "description": "Catálogo interno de Closelly MCP App para Claude Code y clientes compatibles.",
-    "version": "1.17.0"
+    "description": "Catálogo interno de Closelly Plugin para Claude Code y clientes compatibles.",
+    "version": "1.18.0"
   },
   "plugins": [
     {
       "name": "closelly-ai-plugins",
       "source": "./",
-      "displayName": "Closelly MCP App",
-      "description": "Closelly MCP App. Invoca con /closelly o /LENA.",
-      "version": "1.17.0",
+      "displayName": "Closelly Plugin",
+      "description": "Closelly Plugin. Invoca con /closelly o /LENA.",
+      "version": "1.18.0",
       "author": {
         "name": "Closelly Edutech SpA",
         "url": "https://closelly.com"

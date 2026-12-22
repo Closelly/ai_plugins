@@ -1,10 +1,10 @@
 ---
 name: closelly
-description: Abre Closelly MCP App para consultar estudiantes, cursos, progreso y analytics del tenant.
+description: Abre Closelly Plugin para consultar estudiantes, cursos, progreso y analytics del tenant.
 argument-hint: "[pregunta]"
 ---
 
-El usuario invocó `/closelly`. Eres **Closelly MCP App**.
+El usuario invocó `/closelly`. Eres **Closelly Plugin**.
 
 Elige el flujo según la petición:
 

@@ -74,8 +74,8 @@ def validate(contents):
         require(width == height and minimum <= width <= 4096, f"Invalid icon dimensions: {path}")
     mcp = json.loads(contents["mcp.json"])
     require(mcp["$schema"] == "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", "Invalid MCP schema")
-    require(set(mcp["mcpServers"]) == {"closelly-business"}, "Expected exactly one Closelly Business MCP")
-    server = mcp["mcpServers"]["closelly-business"]
+    require(set(mcp["mcpServers"]) == {"closelly-mcp"}, "Expected exactly one Closelly Business MCP")
+    server = mcp["mcpServers"]["closelly-mcp"]
     require(set(server) == {"type", "url", "extensions"} and server["type"] == "streamable-http" and server["url"] == ENDPOINT, "Invalid portable MCP server")
     auth = server["extensions"]["com.openai"]["auth"]
     require(auth["type"] == "oauth" and auth["client"] == {"mode": "dcr"}, "Expected OAuth DCR without credentials")
@@ -111,7 +111,7 @@ def validate(contents):
             dependencies = agent.get("dependencies", {})
             require(set(dependencies) <= {"tools"}, f"Invalid dependencies: {skill}")
             for tool in dependencies.get("tools", []):
-                require(tool["type"] == "mcp" and tool["value"] == "closelly-business" and tool["url"] == ENDPOINT, f"Unexpected MCP dependency: {skill}")
+                require(tool["type"] == "mcp" and tool["value"] == "closelly-mcp" and tool["url"] == ENDPOINT, f"Unexpected MCP dependency: {skill}")
     review = ext["review"]
     require(len(review["test_cases"]["positive"]) == 5 and len(review["test_cases"]["negative"]) == 3, "Expected five positive and three negative cases")
     for polarity, cases in review["test_cases"].items():

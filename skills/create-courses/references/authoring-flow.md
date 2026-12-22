@@ -6,7 +6,7 @@ Esqueleto de flujo. Los campos de cada objeto **no** se definen aquí: se leen d
 
 ## 0. Pre-vuelo
 
-- [ ] Connector `closelly-business` conectado (OAuth de User, `business.mcp_enabled = true`).
+- [ ] Connector `closelly-mcp` conectado (OAuth de User, `business.mcp_enabled = true`).
 - [ ] `tools/list` incluye las tools de autoría. Si no, informar y parar.
 - [ ] Scopes de escritura concedidos por consentimiento explícito. Si no, informar cuáles faltan; no solicitarlos automáticamente.
 

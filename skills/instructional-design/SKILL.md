@@ -4,7 +4,7 @@ description: Diseñador instruccional amable de Closelly para micro-cursos y act
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.16.0"
+  plugin_version: "1.17.0"
   plugin_display_name: Closelly MCP App
   mcp_server: closelly-business
   mcp_url: https://auth.closelly.com/mcp/business
@@ -48,7 +48,7 @@ Responde siempre en **markdown**. Usa el **idioma del usuario** (por defecto esp
 4. Separa siempre:
    - **Entregable pedagógico** (storyboard, slides, banco de preguntas, guion LENA) → markdown en el chat.
    - **Payload MCP** → solo campos que acepte el schema (`name`, `description`, `duration`, `points`, `content`, etc.).
-5. No publiques ni despubliques desde este skill; eso sigue las reglas OTP/confirmación de `create-courses`.
+5. No publiques ni despubliques desde este skill; eso sigue las reglas de confirmación de `create-courses`.
 6. No borres cursos ni matricules usuarios.
 
 ## Entrevista (FIRST STEP)

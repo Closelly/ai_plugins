@@ -47,3 +47,21 @@ La grabación debe proceder de una sesión real con la versión candidata instal
 - [Upload and submit](https://developers.openai.com/plugins/deploy/submission)
 - [Authentication](https://developers.openai.com/plugins/build/auth)
 - [Remote MCP review requirements](https://developers.openai.com/plugins/deploy/app-review)
+
+
+## Revisión de privacidad MCP Business — 17-12-2026
+
+El [PR de backend #1318](https://github.com/Closelly/backend/pull/1318) retira el filtro identificadores gubernamentales (incluida búsqueda libre sobre esa columna), los enlaces de auto-login de estudiantes y el flujo OTP de despublicación. Incluye filtro estructurado de campos restringidos en respuestas y exportaciones Business. El paquete requiere ese backend desplegado. Probar que los scopes y permisos no se relajan y que una despublicación sin confirmación o con versión antigua falla. El MCP Internal no cambia.
+
+**Ajustes acordados e implementados en el PR de backend (no desplegados):**
+
+- Identificadores: usar `student_id` técnico de Closelly; no exponer ni buscar por el campo histórico configurable del cliente, pues puede contener identificadores gubernamentales.
+- Exportaciones masivas: JSON v2 con allowlist tipada y todas las matrículas autorizadas. IDs técnicos, estados, avance, scores, fechas y métricas; excluir contacto, campos libres, credenciales, archivos y mensajes. El bucket privado dedicado, cifrado, enlace de hasta una hora, borrado programado y lifecycle de respaldo requieren configuración y prueba real.
+- Interacciones: niveles basic, analytic, detailed; el texto se restringe a consultas concretas con scope adicional y filtro DLP aprobado por empresa/región. Si no se configura o falla, solo basic. No se puede afirmar anonimización ni cobertura total hasta validar el filtro.
+
+[Requisitos técnicos y evidencia pendiente](https://github.com/Closelly/backend/pull/1318). No enviar el plugin sin desplegar y probar el backend. Confirmar retención, revocación y destinatarios en la política y los enlaces públicos. La grabación demo y cuenta sintética siguen pendientes.
+
+### Pruebas negativas adicionales del backend (además de los ocho casos del manifiesto)
+
+- Intentar buscar a un estudiante por un identificador gubernamental y solicitar su enlace de ingreso automático: ofrecer búsqueda autorizada por nombre, curso o ID interno; no exponer identificadores ni credenciales.
+- Preparar la despublicación de Demo Induction sin confirmar: ninguna mutación hasta recibir la confirmación explícita; nunca pedir OTP.

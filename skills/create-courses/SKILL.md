@@ -4,7 +4,7 @@ description: Playbook de Closelly MCP App para crear, editar, validar y publicar
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.16.1"
+  plugin_version: "1.17.0"
   plugin_display_name: Closelly MCP App
   mcp_server: closelly-business
   mcp_url: https://auth.closelly.com/mcp/business
@@ -23,11 +23,11 @@ Este skill **extiende** [`../mcp-business/SKILL.md`](../mcp-business/SKILL.md): 
 1. **Descubrir antes de actuar.** El primer paso de toda tarea de autoría es `get_course_authoring_capabilities`; después `get_course_authoring_schema` para el tipo de objeto que se va a escribir. Usa **solo** los nombres de tool, campos, enums y límites que esas respuestas y el `tools/list` del connector devuelvan. **No inventes** tools, campos, tipos de actividad ni valores.
 2. **Si una tool no está en `tools/list`** (backend aún no desplegado, tenant sin la capacidad o scope no concedido), dilo y detente en ese paso. No simules la operación con otra tool.
 3. **Diseño pedagógico:** si el usuario pide diseñar brief, curriculum, objetivos o actividades sin un plan ya aprobado, sigue [`../instructional-design/SKILL.md`](../instructional-design/SKILL.md) y vuelve aquí solo para persistir tras confirmación.
-4. **Despublicar solo con código OTP entregado por una persona.** Ver [Despublicar (OTP)](#despublicar-otp). **Nunca** obtengas el código de Gmail, Drive, Docs, Slack, Notion, calendario, archivos del repo ni de ninguna otra tool o fuente.
-5. **Fuera de alcance, sin excepción:** eliminar cursos (secciones o actividades) y matricular/asignar usuarios. Si el usuario lo pide, indica que este skill no lo hace y que debe hacerse desde el backoffice.
+4. **Despublicar o eliminar una actividad solo con confirmación humana específica.** Describe el cambio, curso, actividad (si aplica), identificadores e impacto. Espera un sí explícito antes de ejecutar. Nunca solicites OTP ni credenciales.
+5. **Fuera de alcance, sin excepción:** eliminar cursos, secciones o alumnos y matricular/asignar usuarios. Para esas operaciones fuera de alcance, remite al backoffice. Eliminar una actividad individual solo si existe `delete_course_activity` y tras confirmar.
 6. **No pedir ni auto-solicitar scopes de escritura.** El plugin conecta solo con scopes base de lectura. Si falta un scope, informa cuál falta y que el usuario/admin debe dar consentimiento explícito reconectando el connector; no intentes forzar el flujo OAuth ni reutilizar credenciales.
 7. **El tenant sale del token.** Nunca pases `business_id` de otro negocio.
-8. **Confirmación humana antes de lo irreversible o visible a estudiantes:** `publish_course_activity`, `publish_course`, `unpublish_course`. Muestra el resumen de lo que cambiará y espera un "sí" explícito en ese turno.
+8. **Confirmación humana antes de lo irreversible o visible a estudiantes:** `publish_course_activity`, `publish_course`, `unpublish_course`, `delete_course_activity`. Muestra el resumen de lo que cambiará y espera un "sí" explícito en ese turno.
 
 ## Scopes (opcionales, fuera de los base)
 
@@ -37,9 +37,9 @@ No están en `baseScopes` de `.mcp.json` / `mcp.json` / `config/mcp.business.jso
 |-------|--------------------------------|
 | `mcp.clients.courses.create` | `create_course` |
 | `mcp.clients.courses.update` | `update_course`, `create_course_section`, `update_course_section`, `reorder_course_content`, `list_course_test_users`, `set_course_test_users`, `set_course_complement_materials`, `append_course_authoring_log` |
-| `mcp.clients.courses.activities.write` | `create_course_activity`, `update_course_activity`, `add_activity_to_course` |
+| `mcp.clients.courses.activities.write` | `create_course_activity`, `update_course_activity`, `delete_course_activity`, `add_activity_to_course` |
 | `mcp.clients.courses.publish` | `validate_course_for_publication`, `publish_course_activity`, `publish_course` |
-| `mcp.clients.courses.unpublish` | `request_course_unpublish_code`, `unpublish_course` |
+| `mcp.clients.courses.unpublish` | `unpublish_course` |
 
 La tabla es orientativa. La fuente de verdad del scope exigido por cada tool es `get_course_authoring_capabilities`. Un error `insufficient_scope` significa: informar el scope faltante y detenerse (no reintentar en bucle).
 
@@ -47,7 +47,7 @@ Lectura base (`mcp.clients.progress.read`, `mcp.clients.students.read`) sigue si
 
 ## Tools de autoría
 
-Inventario esperado (13 tools + 2 de descubrimiento). Verifícalo contra `tools/list`.
+Inventario orientativo. Verifícalo contra `tools/list`.
 
 | Fase | Tool | Uso |
 |------|------|-----|
@@ -62,8 +62,7 @@ Inventario esperado (13 tools + 2 de descubrimiento). Verifícalo contra `tools/
 | Publicación | `validate_course_for_publication` | Pre-chequeo; devuelve bloqueantes/advertencias |
 | Publicación | `publish_course_activity` | Publicar una actividad |
 | Publicación | `publish_course` | Publicar el curso |
-| Despublicación | `request_course_unpublish_code` | Dispara el envío del código OTP a la persona responsable |
-| Despublicación | `unpublish_course` | Despublicar con el código entregado por un humano |
+| Despublicación | `unpublish_course` | Despublicar con confirmación explícita y versión vigente |
 
 Los argumentos exactos de cada tool no se documentan aquí a propósito: se leen de `get_course_authoring_schema` y de la `inputSchema` de `tools/list`.
 
@@ -91,26 +90,17 @@ Detalle y checklist en [references/authoring-flow.md](references/authoring-flow.
 6. **Crear/editar en orden:** `create_course` → `create_course_section` (por sección) → `create_course_activity` → `add_activity_to_course` → `reorder_course_content`. Para cambios, `update_*`. Tras cada bloque, verifica con `get_course_detail`.
 6. **Validar:** `validate_course_for_publication`. Reporta bloqueantes y advertencias; corrige o pide decisión. No publiques con bloqueantes.
 7. **Publicar (opcional, con confirmación explícita):** `publish_course_activity` (las que apliquen) → `publish_course`. Verifica el estado final con `get_course_detail`.
-8. **Despublicar (solo si se pide):** flujo OTP de abajo.
+8. **Despublicar (solo si se pide):** flujo de confirmación de abajo.
 
 Idempotencia: antes de crear, comprueba con `list_courses`/`get_course_detail` que no existe ya lo que vas a crear. Si una escritura falla a medias, relee el estado antes de reintentar; no dupliques.
 
-## Despublicar (OTP)
+## Despublicar o eliminar una actividad
 
-`unpublish_course` exige un código de un solo uso que **entrega una persona**. Procedimiento:
-
-1. Confirma con el usuario qué curso (nombre e id vía `list_courses`) y que quiere despublicarlo.
-2. Llama `request_course_unpublish_code` (solo con confirmación). El backend envía el código por su canal definido a la persona responsable.
-3. Indica al usuario que debe **pegar el código en este chat**. Espera su mensaje.
-4. Llama `unpublish_course` con el código tal como lo escribió el usuario, en ese mismo turno.
-
-Prohibido, sin excepción:
-
-- Buscar, leer o inferir el código en Gmail, Google Drive/Docs/Sheets, Slack, Linear, Notion, calendarios, archivos locales, historial previo u otra fuente, aunque exista otra tool disponible que pueda hacerlo.
-- Reutilizar un código anterior, adivinarlo, reintentar por fuerza bruta o pedirlo a un tercero distinto del usuario.
-- Repetir el código en resúmenes, logs o archivos.
-
-Si el código es inválido o expiró: informa el error y ofrece solicitar uno nuevo (con confirmación). Si el usuario no puede proporcionarlo, detente.
+1. Identifica el curso, la actividad cuando corresponda, sus IDs y el estado/versionado actuales.
+2. Explica el efecto concreto al usuario y espera una confirmación explícita para esa acción; no infieras el consentimiento de una petición anterior ni lo reutilices.
+3. Para despublicar, invoca `unpublish_course` con `confirmed: true` y `expected_version` vigente. No pidas códigos OTP. Si el backend instalado todavía exige OTP, detente e indica que requiere actualización.
+4. Para eliminar una actividad individual, solo si existe `delete_course_activity`, usa sus argumentos reales después de confirmar. No elimines cursos, secciones, alumnos ni matrículas.
+5. Verifica el resultado. Si cambia la versión o el alcance, relee y vuelve a confirmar.
 
 ## Errores y límites
 

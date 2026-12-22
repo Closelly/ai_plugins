@@ -10,6 +10,6 @@ Sigue el mismo enrutamiento de [closelly.md](closelly.md): ZIP interactivo → `
 
 Preparar archivos localmente no necesita MCP. Para consultar o escribir en el tenant, usa `https://auth.closelly.com/mcp/business` con OAuth de User y el playbook del flujo. No uses `/mcp/internal`.
 
-La persistencia y publicación conservan las reglas de `create-courses`: capacidades y schema reales primero, scopes de escritura con consentimiento explícito, y despublicación solo con OTP entregado por el usuario, nunca obtenido de Gmail/Docs u otras fuentes. Sin borrar cursos ni matricular usuarios.
+La persistencia y publicación conservan las reglas de `create-courses`: capacidades y schema reales primero, scopes de escritura con consentimiento explícito, y despublicación o eliminación individual de actividad solo con confirmación explícita del usuario. Sin borrar cursos ni matricular usuarios.
 
 Si hay argumentos, trátalos como la pregunta del usuario: $ARGUMENTS

@@ -1,13 +1,12 @@
-# Closelly Plugin
+# Closelly MCP App
 
-Fuente única, versionada y portable para **ChatGPT/Codex**, **Claude Code** y **GitHub Copilot CLI**. En Claude Marketplace el nombre visible es **Closelly Plugin**.
+Fuente única, versionada y portable de **Closelly MCP App** para **ChatGPT/Codex**, **Claude Code** y **GitHub Copilot CLI**.
 
 | Campo | Valor |
 | --- | --- |
-| Nombre visible en Claude Marketplace | Closelly Plugin |
-| Nombre visible en ChatGPT/Codex | Closelly MCP App |
+| Nombre visible | Closelly MCP App |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.16.1` |
+| Versión | `1.17.0` |
 | Comandos | `/closelly`, `/LENA` |
 | Skills | `skills/mcp-business` (consulta), `skills/create-courses` (autoría MCP), `skills/instructional-design` (diseño pedagógico), `skills/closelly-interactive` (ZIP HTML), `skills/create-activities` (recursos y formatos) |
 | Config | `plugin.json`, `mcp.json` (ChatGPT/Codex), `.mcp.json` (Claude Code), `config/*.json` |
@@ -57,7 +56,7 @@ Skill portable para crear, editar, validar, publicar y despublicar cursos vía M
 
 - Descubre primero `get_course_authoring_capabilities` y `get_course_authoring_schema`; no inventa tools ni campos.
 - **Scopes opcionales** (no están en los base; requieren consentimiento explícito al conectar): `mcp.clients.courses.create`, `mcp.clients.courses.update`, `mcp.clients.courses.activities.write`, `mcp.clients.courses.publish`, `mcp.clients.courses.unpublish`. La conexión OAuth y los scopes base de lectura no cambian.
-- Despublicar exige un código OTP que **entrega una persona**; el skill nunca lo busca en Gmail/Docs ni en otra fuente.
+- Despublicar o eliminar una actividad requiere confirmación explícita sobre el recurso y su efecto. No se solicitan códigos OTP.
 - No elimina cursos ni matricula usuarios.
 - Para brief, curriculum y entregables pedagógicos usa `skills/instructional-design/` y solo después de confirmación persiste con este skill.
 

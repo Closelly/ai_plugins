@@ -2,11 +2,11 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
-## 1.16.1
+## 1.17.0
 
-- Nombre visible del plugin en Claude Marketplace: **Closelly Plugin** (`displayName` en `.claude-plugin/plugin.json` y en la entrada de `.claude-plugin/marketplace.json`).
-- El icono de la ficha de Claude se declara en `icon` de `.claude-plugin/plugin.json` y sigue apuntando a `./assets/logo.png`, el PNG Closelly de 512 px que ya está en el paquete. `.claude-plugin/marketplace.json` no lleva icono. El directorio lee ese icono al enviar el plugin; una versión posterior no lo actualiza en la ficha publicada.
-- El identificador técnico del connector permanece `closelly-business`. La ficha de Claude muestra esa clave; no hay un campo de nombre visible aparte en el paquete.
+- Alinea el skill Business con el backend propuesto: no buscar por identificadores gubernamentales ni devolver enlaces de auto-login; filtra identificadores estructurados.
+- Sustituye el flujo OTP de despublicación por confirmación humana, versión y permisos; no modifica eliminación de datos personales interna. Requiere desplegar el PR de backend antes de instalar esta versión.
+- Implementa el contrato de exportación Business v2 (métricas minimizadas, descarga temporal privada) y los niveles basic, analytic y detailed de interacciones; requiere backend y configuración de privacidad desplegados.
 
 ## 1.16.0
 

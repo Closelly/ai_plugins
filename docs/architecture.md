@@ -8,7 +8,7 @@ Este repositorio es la fuente única de **Closelly Plugin** (`closelly-ai-plugin
 | --- | --- |
 | Nombre visible | Closelly Plugin |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.18.1` |
+| Versión | `1.18.2` |
 | Comandos | `/closelly`, `/LENA` |
 | MCP Business | `https://auth.closelly.com/mcp/business` (OAuth, skill `mcp-business`) |
 
@@ -27,6 +27,7 @@ Alinea `name`, `version` y el display name **Closelly Plugin** en `plugin.json`,
 ├── .codex-plugin/plugin.json          # mcpServers -> ./.mcp.json
 ├── .claude-plugin/plugin.json
 ├── .claude-plugin/marketplace.json
+├── claude-directory/                  # paquete del directorio de Claude
 ├── .agents/plugins/marketplace.json
 ├── skills/
 │   ├── mcp-business/

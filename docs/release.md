@@ -13,6 +13,7 @@ No hace falta crear ni pushear un tag a mano para publicar. El workflow de relea
    - `.codex-plugin/plugin.json`
    - `.claude-plugin/plugin.json`
    - `.claude-plugin/marketplace.json` (`metadata.version` y `plugins[].version`)
+   - `claude-directory/.claude-plugin/plugin.json`, regenerando la carpeta con `python3 scripts/sync_claude_directory.py`
 3. Documenta el cambio en `CHANGELOG.md`.
 4. Actualiza la tabla de versión en `README.md` si aplica.
 

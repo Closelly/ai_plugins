@@ -4,7 +4,7 @@ description: Diseñador instruccional amable de Closelly para micro-cursos y act
 license: MIT
 metadata:
   plugin_name: closelly-ai-plugins
-  plugin_version: "1.18.1"
+  plugin_version: "1.18.2"
   plugin_display_name: Closelly Plugin
   mcp_server: closelly-mcp
   mcp_url: https://auth.closelly.com/mcp/business

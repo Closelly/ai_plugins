@@ -6,7 +6,7 @@ Fuente única, versionada y portable de **Closelly Plugin** para **ChatGPT/Codex
 | --- | --- |
 | Nombre visible | Closelly Plugin |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.18.1` |
+| Versión | `1.18.2` |
 | Comandos | `/closelly`, `/LENA` |
 | Skills | `skills/mcp-business` (consulta), `skills/create-courses` (autoría MCP), `skills/instructional-design` (diseño pedagógico), `skills/closelly-interactive` (ZIP HTML), `skills/create-activities` (recursos y formatos) |
 | Config | `plugin.json`, `mcp.json` (ChatGPT/Codex), `.mcp.json` (Claude Code), `config/*.json` |
@@ -31,6 +31,8 @@ copilot plugin install Closelly/ai_plugins
 Tras instalar, usa **`/closelly`** o **`/LENA`**.
 
 Guías: [ChatGPT/Codex](docs/chatgpt-codex.md), [Claude Code](docs/claude-code.md), [Copilot CLI](docs/github-copilot-cli.md).
+
+El directorio de Claude valida la carpeta `claude-directory/`. En el portal, Plugin path debe ser `claude-directory`. Esa carpeta se regenera con `python3 scripts/sync_claude_directory.py`.
 
 ## MCP Business
 

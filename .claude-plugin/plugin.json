@@ -1,7 +1,7 @@
 {
   "name": "closelly-ai-plugins",
   "displayName": "Closelly Plugin",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "description": "Closelly Plugin. Invoca con /closelly o /LENA.",
   "author": {
     "name": "Closelly Edutech SpA",
@@ -22,6 +22,5 @@
   ],
   "skills": "./skills/",
   "commands": "./commands/",
-  "mcpServers": "./.mcp.json",
-  "icon": "./assets/logo.png"
+  "mcpServers": "./.mcp.json"
 }

@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Catálogo interno de Closelly Plugin para Claude Code y clientes compatibles.",
-    "version": "1.18.1"
+    "version": "1.18.2"
   },
   "plugins": [
     {
@@ -14,7 +14,7 @@
       "source": "./",
       "displayName": "Closelly Plugin",
       "description": "Closelly Plugin. Invoca con /closelly o /LENA.",
-      "version": "1.18.1",
+      "version": "1.18.2",
       "author": {
         "name": "Closelly Edutech SpA",
         "url": "https://closelly.com"

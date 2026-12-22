@@ -65,11 +65,13 @@ jobs:
           CODEX="$(jq -r '.version' .codex-plugin/plugin.json)"
           CLAUDE="$(jq -r '.version' .claude-plugin/plugin.json)"
           MARKET="$(jq -r '.metadata.version // .plugins[0].version' .claude-plugin/marketplace.json)"
+          DIRECTORY="$(jq -r '.version' claude-directory/.claude-plugin/plugin.json)"
           echo "plugin.json=${ROOT}"
           echo ".codex-plugin=${CODEX}"
           echo ".claude-plugin=${CLAUDE}"
           echo "marketplace=${MARKET}"
-          if [[ "$ROOT" != "$CODEX" || "$ROOT" != "$CLAUDE" || "$ROOT" != "$MARKET" ]]; then
-            echo "::error::Las versiones de los manifests no coinciden. Alinea plugin.json, .codex-plugin/plugin.json, .claude-plugin/plugin.json y marketplace."
+          echo "claude-directory=${DIRECTORY}"
+          if [[ "$ROOT" != "$CODEX" || "$ROOT" != "$CLAUDE" || "$ROOT" != "$MARKET" || "$ROOT" != "$DIRECTORY" ]]; then
+            echo "::error::Las versiones de los manifests no coinciden. Alinea plugin.json, .codex-plugin/plugin.json, .claude-plugin/plugin.json, marketplace y claude-directory."
             exit 1
           fi

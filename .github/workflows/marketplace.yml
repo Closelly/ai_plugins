@@ -20,6 +20,10 @@ jobs:
       - run: python -m pip install -r requirements-marketplace.txt
       - name: Build and validate portable candidate
         run: python scripts/build_marketplace.py --candidate
+      - name: Require claude-directory to match the shared skills
+        run: |
+          python scripts/sync_claude_directory.py
+          git diff --exit-code -- claude-directory
       - name: Upload candidate (not submission-ready)
         uses: actions/upload-artifact@v4
         with:

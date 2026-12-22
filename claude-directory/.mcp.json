@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "closelly-mcp": {
+      "type": "http",
+      "url": "https://auth.closelly.com/mcp/business"
+    }
+  }
+}

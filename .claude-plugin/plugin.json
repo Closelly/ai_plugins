@@ -1,7 +1,7 @@
 {
   "name": "closelly-ai-plugins",
   "displayName": "Closelly Plugin",
-  "version": "1.18.1",
+  "version": "1.18.2",
   "description": "Closelly Plugin. Invoca con /closelly o /LENA.",
   "author": {
     "name": "Closelly Edutech SpA",
@@ -22,5 +22,6 @@
   ],
   "skills": "./skills/",
   "commands": "./commands/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "privacyPolicyUrl": "https://closelly.getoutline.com/s/politica-privacidad-mcp"
 }

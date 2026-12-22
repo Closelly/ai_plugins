@@ -2,6 +2,12 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.18.2
+
+- Agrega `claude-directory/`, el paquete que el directorio de Claude puede leer sin organización Verified: Markdown, JSON, licencia e icono PNG.
+- El manifest de ese paquete declara `privacyPolicyUrl`. `.mcp.json` deja solo `type` y `url`.
+- El resto del repositorio, incluidos ChatGPT, los ejemplos interactivos y el script de empaquetado, no entra en esa carpeta.
+
 ## 1.18.1
 
 - Quita `icon` de `.claude-plugin/plugin.json`. El sync de marketplaces de Claude lo marca como clave desconocida y lo descarta.

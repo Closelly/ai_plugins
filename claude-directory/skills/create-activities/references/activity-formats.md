@@ -31,7 +31,7 @@ Referencia comprobada el **11 de noviembre de 2026** contra el schema de autorí
 
 ## Tarjetas de contenido: medidas y archivos
 
-**Comprobado en el editor:** acepta `.png` y `.svg` y muestra **600×400** como referencia de imagen. La subida directa no comprueba dimensiones de píxeles. El mismo componente conserva un modal de recorte 4:3, así que no hay evidencia para declarar una proporción única obligatoria en todas las rutas.
+**Comprobado en el editor:** acepta PNG y SVG y muestra **600×400** como referencia de imagen. La subida directa no comprueba dimensiones de píxeles. El mismo componente conserva un modal de recorte 4:3, así que no hay evidencia para declarar una proporción única obligatoria en todas las rutas.
 
 **Recomendación de producción:** si el usuario no aporta una plantilla, partir de 600×400 px (3:2), o 1200×800 px para mayor resolución conservando la proporción. Mantener el mismo formato en toda la secuencia y comprobar el preview móvil del editor concreto antes de finalizar. Si hay una plantilla del cliente o un recorte activo diferente, trabajar con ese formato y validarlo en esa vista.
 

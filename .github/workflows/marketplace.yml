@@ -37,6 +37,12 @@ jobs:
             echo "::error::Quita claude-directory/.claude-plugin/icon.png"
             exit 1
           fi
+          refs="$(grep -RInE '\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)\b|images/|fonts/|icon\.png' claude-directory || true)"
+          if [[ -n "$refs" ]]; then
+            echo "::error::claude-directory no puede nombrar archivos de imagen o fuente. El directorio cuenta esas menciones junto con el icono."
+            echo "$refs"
+            exit 1
+          fi
       - name: Upload candidate (not submission-ready)
         uses: actions/upload-artifact@v4
         with:

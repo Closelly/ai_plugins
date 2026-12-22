@@ -24,6 +24,19 @@ jobs:
         run: |
           python scripts/sync_claude_directory.py
           git diff --exit-code -- claude-directory
+      - name: Require a text-only Claude directory package
+        run: |
+          set -euo pipefail
+          found="$(find claude-directory -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.ico' -o -iname '*.svg' -o -iname '*.woff' -o -iname '*.woff2' -o -iname '*.ttf' -o -iname '*.otf' \) -print)"
+          if [[ -n "$found" ]]; then
+            echo "::error::claude-directory no puede incluir imágenes ni fuentes. El directorio rechazó 1.18.2 por el icono empaquetado."
+            echo "$found"
+            exit 1
+          fi
+          if [[ -e claude-directory/.claude-plugin/icon.png ]]; then
+            echo "::error::Quita claude-directory/.claude-plugin/icon.png"
+            exit 1
+          fi
       - name: Upload candidate (not submission-ready)
         uses: actions/upload-artifact@v4
         with:

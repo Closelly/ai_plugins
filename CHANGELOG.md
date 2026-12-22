@@ -2,6 +2,11 @@
 
 El versionado sigue [Semantic Versioning](https://semver.org/).
 
+## 1.18.3
+
+- Quita `claude-directory/.claude-plugin/icon.png`. El directorio de Claude rechazó 1.18.2 porque la revisión automática no puede comprobar esa imagen. El icono de la ficha se sube en el portal.
+- El paquete del directorio queda en Markdown, JSON y licencia. La raíz conserva el icono para el marketplace de Claude Code.
+
 ## 1.18.2
 
 - Agrega `claude-directory/`, el paquete que el directorio de Claude puede leer sin organización Verified: Markdown, JSON, licencia e icono PNG.

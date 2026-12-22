@@ -62,6 +62,11 @@ def adapt(relative, text):
             " La instalación documentada de los skills es `npx skills add remotion-dev/skills`; usa el flujo de instalación del host cuando corresponda y no confundas documentar una opción con que ya esté instalada.",
             " Usa el flujo de instalación del host cuando corresponda y no confundas documentar una opción con que ya esté instalada.",
         )
+    if relative == "skills/create-activities/references/activity-formats.md":
+        text = text.replace(
+            "Numerar los archivos para conservar el orden, por ejemplo `tarjeta-01.png`.",
+            "Numerar los archivos para conservar el orden, por ejemplo tarjeta-01.",
+        )
     return text
 
 
@@ -91,7 +96,6 @@ def main():
         "documentationUrl": "https://closelly.com/insights-mcp",
     }
     (DEST / ".claude-plugin" / "plugin.json").write_text(json.dumps(plugin, ensure_ascii=False, indent=2) + "\n")
-    shutil.copyfile(ROOT / ".claude-plugin" / "icon.png", DEST / ".claude-plugin" / "icon.png")
     shutil.copyfile(ROOT / "LICENSE", DEST / "LICENSE")
     (DEST / "README.md").write_text(README)
     (DEST / ".mcp.json").write_text(json.dumps({

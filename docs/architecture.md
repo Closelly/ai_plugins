@@ -8,7 +8,7 @@ Este repositorio es la fuente única de **Closelly Plugin** (`closelly-ai-plugin
 | --- | --- |
 | Nombre visible | Closelly Plugin |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.18.2` |
+| Versión | `1.18.3` |
 | Comandos | `/closelly`, `/LENA` |
 | MCP Business | `https://auth.closelly.com/mcp/business` (OAuth, skill `mcp-business`) |
 

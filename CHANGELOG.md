@@ -4,9 +4,8 @@ El versionado sigue [Semantic Versioning](https://semver.org/).
 
 ## 1.18.3
 
-- Quita `claude-directory/.claude-plugin/icon.png`. El directorio de Claude rechazó 1.18.2 porque la revisión automática no puede comprobar esa imagen. El icono de la ficha se sube en el portal.
-- En esa carpeta, los skills dejan de nombrar archivos o extensiones de imagen y fuente. El mensaje de rechazo cuenta esas menciones junto con el icono.
-- El paquete del directorio queda en Markdown, JSON y licencia. La raíz conserva el icono para el marketplace de Claude Code.
+- Conserva `claude-directory/.claude-plugin/icon.png`, el logo de la ficha.
+- En esa carpeta, los skills dejan de nombrar archivos o extensiones de imagen y fuente. El rechazo de 1.18.2 cuenta esas menciones junto con el icono: en un plugin nuevo el icono puede quedarse si ningún texto nombra un archivo de imagen ni apunta al icono.
 
 ## 1.18.2
 

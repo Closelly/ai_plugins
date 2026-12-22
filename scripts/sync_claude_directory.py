@@ -110,6 +110,7 @@ def main():
         "documentationUrl": "https://closelly.com/insights-mcp",
     }
     (DEST / ".claude-plugin" / "plugin.json").write_text(json.dumps(plugin, ensure_ascii=False, indent=2) + "\n")
+    shutil.copyfile(ROOT / ".claude-plugin" / "icon.png", DEST / ".claude-plugin" / "icon.png")
     shutil.copyfile(ROOT / "LICENSE", DEST / "LICENSE")
     (DEST / "README.md").write_text(README)
     (DEST / ".mcp.json").write_text(json.dumps({

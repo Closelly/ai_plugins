@@ -5,7 +5,7 @@ El versionado sigue [Semantic Versioning](https://semver.org/).
 ## 1.16.1
 
 - Nombre visible del plugin en Claude Marketplace: **Closelly Plugin** (`displayName` en `.claude-plugin/plugin.json` y en la entrada de `.claude-plugin/marketplace.json`).
-- La ficha de Claude usa el logo Closelly ya existente en `assets/logo.png` (`icon` en `.claude-plugin/plugin.json`).
+- La ficha de Claude usa el logo Closelly ya existente, copiado a `.claude-plugin/icon.png` (mismos bytes que `assets/logo.png`). `icon` en `.claude-plugin/plugin.json` apunta a ese archivo, que es la ruta que el directorio busca para el icono de la ficha.
 - El identificador técnico del connector permanece `closelly-business`. La ficha de Claude muestra esa clave; no hay un campo de nombre visible aparte en el paquete.
 
 ## 1.16.0

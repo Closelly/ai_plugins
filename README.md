@@ -1,12 +1,13 @@
-# Closelly MCP App
+# Closelly Plugin
 
-Fuente única, versionada y portable de **Closelly MCP App** para **ChatGPT/Codex**, **Claude Code** y **GitHub Copilot CLI**.
+Fuente única, versionada y portable para **ChatGPT/Codex**, **Claude Code** y **GitHub Copilot CLI**. En Claude Marketplace el nombre visible es **Closelly Plugin**.
 
 | Campo | Valor |
 | --- | --- |
-| Nombre visible | Closelly MCP App |
+| Nombre visible en Claude Marketplace | Closelly Plugin |
+| Nombre visible en ChatGPT/Codex | Closelly MCP App |
 | Identificador | `closelly-ai-plugins` |
-| Versión | `1.16.0` |
+| Versión | `1.16.1` |
 | Comandos | `/closelly`, `/LENA` |
 | Skills | `skills/mcp-business` (consulta), `skills/create-courses` (autoría MCP), `skills/instructional-design` (diseño pedagógico), `skills/closelly-interactive` (ZIP HTML), `skills/create-activities` (recursos y formatos) |
 | Config | `plugin.json`, `mcp.json` (ChatGPT/Codex), `.mcp.json` (Claude Code), `config/*.json` |
